@@ -115,3 +115,102 @@ def clean_orders(df):
     )
 
     return cleaned, audit_log
+
+def flag_outliers(train, test):
+    """Flag order value outliers using training-only IQR fences."""
+
+    train = train.copy()
+    test = test.copy()
+
+    # Calculate fences from training data only.
+    q1 = train["order_value_inr"].quantile(0.25)
+    q3 = train["order_value_inr"].quantile(0.75)
+
+    iqr = q3 - q1
+
+    lower_fence = q1 - 1.5 * iqr
+    upper_fence = q3 + 1.5 * iqr
+
+    # Apply the same training fences to both datasets.
+    for df in (train, test):
+        df["is_value_outlier"] = (
+            (df["order_value_inr"] < lower_fence)
+            | (df["order_value_inr"] > upper_fence)
+        ).astype(int)
+
+    outlier_stats = {
+        "q1": float(q1),
+        "q3": float(q3),
+        "iqr": float(iqr),
+        "lower_fence": float(lower_fence),
+        "upper_fence": float(upper_fence),
+        "train_outliers": int(
+            train["is_value_outlier"].sum()
+        ),
+        "test_outliers": int(
+            test["is_value_outlier"].sum()
+        ),
+    }
+
+    return train, test, outlier_stats
+
+def impute_train_test(train, test):
+    """Fill missing values using training-only statistics."""
+
+    train_imputed = train.copy()
+    test_imputed = test.copy()
+
+    numeric_columns = [
+        "distance_km",
+        "prep_time_min",
+        "rider_load",
+    ]
+
+    imputation_stats = {}
+
+    # Calculate numeric medians from training data only.
+    for column in numeric_columns:
+        median = train[column].median()
+
+        assert pd.notna(median), (
+            f"Cannot calculate median for {column}"
+        )
+
+        imputation_stats[column] = float(median)
+
+        train_imputed[column] = (
+            train_imputed[column].fillna(median)
+        )
+
+        test_imputed[column] = (
+            test_imputed[column].fillna(median)
+        )
+
+    # Calculate weather mode from training data only.
+    weather_modes = train["weather"].mode()
+
+    assert not weather_modes.empty, (
+        "Cannot calculate weather mode"
+    )
+
+    weather_mode = weather_modes.iloc[0]
+    imputation_stats["weather"] = weather_mode
+
+    train_imputed["weather"] = (
+        train_imputed["weather"].fillna(weather_mode)
+    )
+
+    test_imputed["weather"] = (
+        test_imputed["weather"].fillna(weather_mode)
+    )
+
+    # Verify zero missing values in both datasets.
+    assert not train_imputed.isna().any().any(), (
+        "Missing values remain in imputed training data"
+    )
+
+    assert not test_imputed.isna().any().any(), (
+        "Missing values remain in imputed testing data"
+    )
+
+    return train_imputed, test_imputed, imputation_stats

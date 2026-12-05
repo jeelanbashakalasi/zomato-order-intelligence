@@ -3,8 +3,13 @@
 from pathlib import Path
 
 import pandas as pd
-
-from src.cleaning import clean_orders
+from sklearn.model_selection import train_test_split
+from src.cleaning import (
+    audit_counts,
+    clean_orders,
+    flag_outliers,
+    impute_train_test,
+)
 
 
 def validate_cleaned_orders(df):
@@ -76,7 +81,91 @@ def main():
 
     # A3: Validate the cleaned dataset.
     validate_cleaned_orders(cleaned)
+    # A4: Stratified train-test split before preprocessing.
+    train, test = train_test_split(
+        cleaned,
+        test_size=0.2,
+        random_state=42,
+        stratify=cleaned["cancelled"],
+    )
+    # Verify split integrity.
+    train_ids = set(train["order_id"])
+    test_ids = set(test["order_id"])
 
+    assert len(train) + len(test) == len(cleaned), (
+        "Split row count mismatch"
+    )
+
+    assert train["order_id"].is_unique
+    assert test["order_id"].is_unique
+
+    assert train_ids.isdisjoint(test_ids), (
+        "Train-test order overlap detected"
+    )
+
+    assert train_ids | test_ids == set(cleaned["order_id"]), (
+        "Orders lost during splitting"
+    )
+
+    pd.testing.assert_frame_equal(
+        pd.concat([train, test]).sort_index(),
+        cleaned.sort_index(),
+    )
+
+    print(f"Training rows: {len(train)}")
+    print(f"Testing rows: {len(test)}")
+    print("Overlapping order IDs: 0")
+    print("A4: Split integrity checks passed.")
+    # A4: Flag outliers using training-only IQR fences.
+    train, test, outlier_stats = flag_outliers(train, test)
+
+    print(pd.Series(outlier_stats).to_string())
+    print("A4: Outlier flagging completed.")
+    # A4: Impute missing values using training statistics.
+    train_imputed, test_imputed, imputation_stats = (
+        impute_train_test(train, test)
+    )
+
+    print("Training-only imputation values:")
+    print(pd.Series(imputation_stats).to_string())
+
+    print("Train missing before:", train.isna().sum().sum())
+    print("Test missing before:", test.isna().sum().sum())
+    print("Train missing after:", train_imputed.isna().sum().sum())
+    print("Test missing after:", test_imputed.isna().sum().sum())
+
+    print("A4: Missing value imputation completed.")
+    # A4: Save the four required split datasets.
+    split_datasets = {
+        "train.csv": train,
+        "test.csv": test,
+        "train_imputed.csv": train_imputed,
+        "test_imputed.csv": test_imputed,
+    }
+
+    for filename, dataset in split_datasets.items():
+        output_path = Path("data") / filename
+
+        dataset.to_csv(
+            output_path,
+            index=False,
+        )
+
+        print(
+            f"Saved: {output_path.as_posix()} | "
+            f"Rows: {len(dataset)} | "
+            f"Columns: {len(dataset.columns)} | "
+            f"Missing cells: {dataset.isna().sum().sum()}"
+        )
+
+    print("A4: All four split datasets saved.")
+    # A4: Extend the existing cleaning audit log.
+    audit_log.extend([
+        audit_counts(train, "A4 - Outlier flagging (train)"),
+        audit_counts(test, "A4 - Outlier flagging (test)"),
+        audit_counts(train_imputed, "A4 - Imputation (train)"),
+        audit_counts(test_imputed, "A4 - Imputation (test)"),
+    ])
     # Prepare the Markdown audit report.
     lines = [
         "# Part A - Data Foundation and Statistical Audit",
@@ -120,6 +209,84 @@ def main():
         f"Verified cleaned row count: {len(cleaned)}.",
         "",
         "All mandatory assertions passed.",
+        "",
+    ])
+    # Add detailed A4 results to the audit report.
+    lines.extend([
+        "",
+        "## A4 - Train-Test Split, Outliers and Imputation",
+        "",
+        "### Stratified train-test split",
+        "",
+        "| Parameter | Result |",
+        "|---|---:|",
+        f"| Training rows | {len(train)} |",
+        f"| Testing rows | {len(test)} |",
+        "| Training percentage | 80% |",
+        "| Testing percentage | 20% |",
+        "| Random seed | 42 |",
+        "| Stratification | cancelled |",
+        f"| Overlapping order IDs | {len(train_ids & test_ids)} |",
+        "",
+        "### IQR outlier analysis",
+        "",
+        "IQR fences are computed on training data only "
+        "and applied to both datasets.",
+        "",
+        "| Parameter | Value |",
+        "|---|---:|",
+        f"| Q1 | {outlier_stats['q1']} |",
+        f"| Q3 | {outlier_stats['q3']} |",
+        f"| IQR | {outlier_stats['iqr']} |",
+        f"| Lower fence | {outlier_stats['lower_fence']} |",
+        f"| Upper fence | {outlier_stats['upper_fence']} |",
+        f"| Training outliers | {outlier_stats['train_outliers']} |",
+        f"| Testing outliers | {outlier_stats['test_outliers']} |",
+        "",
+        "All outlier rows are retained without removal or capping.",
+        "",
+        "### Missing value imputation",
+        "",
+        "Medians and weather mode are computed on training "
+        "data only and applied to both datasets.",
+        "",
+        "| Column | Method | Filling value |",
+        "|---|---|---:|",
+    ])
+
+    for column, value in imputation_stats.items():
+        method = "Mode" if column == "weather" else "Median"
+        lines.append(f"| {column} | {method} | {value} |")
+
+    lines.extend([
+        "",
+        "### Saved datasets",
+        "",
+        "| File | Rows | Columns | Missing cells |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for filename, dataset in split_datasets.items():
+        lines.append(
+            f"| data/{filename} | {len(dataset)} | "
+            f"{len(dataset.columns)} | "
+            f"{dataset.isna().sum().sum()} |"
+        )
+
+    lines.extend([
+        "",
+        "The original train and test datasets retain missing "
+        "values for Part B cross-validation pipelines.",
+        "",
+        "Both imputed datasets passed zero-missing-value assertions.",
+        "",
+        "### Data leakage prevention",
+        "",
+        "The split is performed before outlier calculation, "
+        "imputation and feature engineering.",
+        "",
+        "No test-set values are used to calculate IQR fences, "
+        "medians or mode.",
         "",
     ])
 
