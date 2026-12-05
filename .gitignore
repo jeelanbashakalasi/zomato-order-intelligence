@@ -1,0 +1,52 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Runtime outputs
+logs/
+chroma_store/
+
+# Editor settings
+.vscode/
+.idea/
+
+# Notebook files
+*.ipynb
+.ipynb_checkpoints/
+
+# Testing cache
+.pytest_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Prohibited submission formats
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.bmp
+*.tif
+*.tiff
+*.pdf
+*.ppt
+*.pptx
+*.mp4
+*.avi
+*.mov
+*.mp3
+*.wav
