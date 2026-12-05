@@ -17,3 +17,19 @@ Cleaned row count: 11960.
 Remaining missing values are retained for A4.
 Extreme basket values are retained for Part C.
 The original orders.csv is not overwritten.
+
+## A3 - Assertion Checks
+
+| Validation check | Result |
+|---|---|
+| No duplicate rows | PASS |
+| Exactly five valid cities | PASS |
+| Items at least 1 | PASS |
+| Present distances positive | PASS |
+| All timestamps parsed | PASS |
+| Timestamps within allowed range | PASS |
+| Numeric order amounts | PASS |
+
+Verified cleaned row count: 11960.
+
+All mandatory assertions passed.
