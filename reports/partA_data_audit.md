@@ -98,3 +98,55 @@ Both imputed datasets passed zero-missing-value assertions.
 The split is performed before outlier calculation, imputation and feature engineering.
 
 No test-set values are used to calculate IQR fences, medians or mode.
+
+
+## A5 - Pandas Merging and Aggregation
+
+Only data/train_imputed.csv is used for this analysis.
+Restaurant and customer details are added using left joins.
+The customer city column is dropped before merging to preserve the original order city.
+
+### Merge verification
+
+| Parameter | Result |
+|---|---:|
+| Merged rows | 9568 |
+| Merged columns | 27 |
+| Unmatched restaurant rows | 0 |
+| Unmatched customer rows | 0 |
+| Original training values preserved | PASS |
+
+### City and weather aggregation
+
+Cancellation rate is expressed as a proportion from 0 to 1.
+
+| City | Weather | Mean delivery time (min) | Order count | Cancellation rate |
+|---|---|---:|---:|---:|
+| Bengaluru | clear | 51.683033 | 1332 | 0.059309 |
+| Bengaluru | heavy_rain | 65.616429 | 140 | 0.164286 |
+| Bengaluru | rain | 57.987857 | 420 | 0.052381 |
+| Delhi | clear | 51.387730 | 1304 | 0.052147 |
+| Delhi | heavy_rain | 64.714094 | 149 | 0.134228 |
+| Delhi | rain | 57.213203 | 409 | 0.046455 |
+| Hyderabad | clear | 51.418014 | 1249 | 0.056845 |
+| Hyderabad | heavy_rain | 65.838655 | 119 | 0.117647 |
+| Hyderabad | rain | 56.650411 | 365 | 0.063014 |
+| Mumbai | clear | 51.495473 | 1502 | 0.073236 |
+| Mumbai | heavy_rain | 64.611290 | 186 | 0.134409 |
+| Mumbai | rain | 58.149884 | 431 | 0.074246 |
+| Pune | clear | 51.621429 | 1372 | 0.051020 |
+| Pune | heavy_rain | 67.693827 | 162 | 0.160494 |
+| Pune | rain | 57.215187 | 428 | 0.056075 |
+
+### Orders taking more than 60 minutes
+
+| City | Total orders | Delayed orders | Delayed percentage (%) |
+|---|---:|---:|---:|
+| Bengaluru | 1892 | 573 | 30.285412 |
+| Delhi | 1862 | 572 | 30.719656 |
+| Hyderabad | 1733 | 506 | 29.197923 |
+| Mumbai | 2119 | 638 | 30.108542 |
+| Pune | 1962 | 589 | 30.020387 |
+
+All merge and aggregation assertions passed.
+No test-set data is used for A5 statistics.

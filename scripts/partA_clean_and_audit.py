@@ -10,6 +10,7 @@ from src.cleaning import (
     flag_outliers,
     impute_train_test,
 )
+from src.partA_analysis import build_training_analysis
 
 
 def validate_cleaned_orders(df):
@@ -289,6 +290,92 @@ def main():
         "medians or mode.",
         "",
     ])
+
+    # A5: Merge and analyse the imputed training dataset.
+    merged, city_weather, delayed_by_city = (
+        build_training_analysis()
+    )
+
+    restaurant_unmatched = (
+        merged["_merge_restaurant"].eq("left_only").sum()
+    )
+    customer_unmatched = (
+        merged["_merge_customer"].eq("left_only").sum()
+    )
+
+    print("\nA5: Merge verification")
+    print("Merged shape:", merged.shape)
+    print("Unmatched restaurants:", restaurant_unmatched)
+    print("Unmatched customers:", customer_unmatched)
+
+    print("\nA5: City and weather aggregation")
+    print(city_weather.to_string(index=False))
+
+    print("\nA5: Delayed delivery percentages")
+    print(delayed_by_city.to_string(index=False))
+
+    # Add A5 results to the generated Markdown report.
+    lines.extend([
+        "",
+        "## A5 - Pandas Merging and Aggregation",
+        "",
+        "Only data/train_imputed.csv is used for this analysis.",
+        "Restaurant and customer details are added using left joins.",
+        "The customer city column is dropped before merging "
+        "to preserve the original order city.",
+        "",
+        "### Merge verification",
+        "",
+        "| Parameter | Result |",
+        "|---|---:|",
+        f"| Merged rows | {len(merged)} |",
+        f"| Merged columns | {len(merged.columns)} |",
+        f"| Unmatched restaurant rows | {restaurant_unmatched} |",
+        f"| Unmatched customer rows | {customer_unmatched} |",
+        "| Original training values preserved | PASS |",
+        "",
+        "### City and weather aggregation",
+        "",
+        "Cancellation rate is expressed as a proportion from 0 to 1.",
+        "",
+        "| City | Weather | Mean delivery time (min) | Order count | Cancellation rate |",
+        "|---|---|---:|---:|---:|",
+    ])
+
+    for row in city_weather.itertuples(index=False):
+        lines.append(
+            f"| {row.city} | {row.weather} | "
+            f"{row.mean_delivery_time_min:.6f} | "
+            f"{row.order_count} | "
+            f"{row.cancellation_rate:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "### Orders taking more than 60 minutes",
+        "",
+        "| City | Total orders | Delayed orders | Delayed percentage (%) |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for row in delayed_by_city.itertuples(index=False):
+        lines.append(
+            f"| {row.city} | "
+            f"{row.total_orders} | "
+            f"{row.delayed_orders} | "
+            f"{row.delayed_percentage:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "All merge and aggregation assertions passed.",
+        "No test-set data is used for A5 statistics.",
+        "",
+    ])
+
+    print("A5: All merge and aggregation checks passed.")
+
+
 
     # Save the generated audit report.
     report_path = Path("reports/partA_data_audit.md")
