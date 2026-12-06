@@ -193,3 +193,56 @@ Both NumPy results agree with the A5 pandas results within the required absolute
 
 Comparisons use full-precision values before rounding.
 No test-set data is used for A6 statistics.
+
+
+## A7 - Exploratory Data Analysis
+
+Skewness and correlation are calculated using the imputed training set only.
+
+### Skewness and log transformation
+
+The transformation uses log1p(x), which calculates the natural logarithm of 1 + x.
+
+| Column | Original skewness | Log-transformed skewness |
+|---|---:|---:|
+| delivery_time_min | 0.717260 | -0.073006 |
+| order_value_inr | 10.577801 | 0.674052 |
+
+Log transformation reduces absolute skewness for both variables. This does not establish normality.
+Original values are preserved for subsequent tasks.
+
+### Top three correlations with delivery time
+
+Pearson correlations are ranked by absolute magnitude.
+Identifiers, the target itself, cancellation and refund outcomes are excluded from feature candidates.
+
+| Rank | Feature | Pearson correlation |
+|---:|---|---:|
+| 1 | distance_km | 0.782005 |
+| 2 | prep_time_min | 0.370282 |
+| 3 | rider_load | 0.191450 |
+
+Distance has the strongest positive correlation with delivery time among the evaluated features.
+Correlation does not establish causation.
+Model feature eligibility is assessed separately in Part B.
+
+### Data-quality audit
+
+Counting basis: 12000 deduplicated raw order rows.
+
+Affected rows are counted once within each dimension. The same row may be affected in multiple dimensions.
+Missing cells and affected rows are different counts.
+
+The raw-data audit documents original cleaning defects. It is separate from training-only exploratory statistics.
+
+The timestamp audit uses the stated January-April 2026 window and a fixed reference date of 2026-12-06.
+
+| Dimension | Concrete defect | Affected rows | Cleaning step |
+|---|---|---:|---|
+| Accuracy | 25 zero-item rows; 15 negative distances | 40 | A2 Step 4: Remove impossible values |
+| Completeness | 1200 genuine missing cells; 240 weather text NA values | 1382 | A2 Step 2: Standardize NA; A4: Impute missing values |
+| Consistency | 1438 inconsistent cities; 2400 day-first timestamps; 1200 formatted amounts | 4408 | A2 Steps 2 and 3: Standardize strings and correct types |
+| Timeliness | 0 outside date range; 0 future timestamps | 0 | A2 Step 3: Parse timestamps; A3: Validate date range |
+
+All A7 analysis assertions passed.
+No test-set data is used for skewness or correlation.

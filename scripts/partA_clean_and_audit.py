@@ -13,6 +13,7 @@ from src.cleaning import (
 from src.partA_analysis import (
     build_training_analysis,
     verify_numpy_analysis,
+    build_eda_analysis,
 )
 
 
@@ -471,6 +472,108 @@ def main():
     ])
 
     print("A6: All NumPy agreement checks passed.")
+
+    # A7: Exploratory analysis and data-quality audit.
+    skewness, ranked, quality = build_eda_analysis(
+        train_imputed, df
+    )
+
+    print("\nA7: Skewness comparison")
+    print(skewness.to_string())
+
+    print("\nA7: Top three feature correlations")
+    print(ranked.head(3).to_string())
+
+    print("\nA7: Data-quality audit")
+    print(quality.to_string(index=False))
+
+    # Add A7 results to the generated Markdown report.
+    lines.extend([
+        "",
+        "## A7 - Exploratory Data Analysis",
+        "",
+        "Skewness and correlation are calculated using "
+        "the imputed training set only.",
+        "",
+        "### Skewness and log transformation",
+        "",
+        "The transformation uses log1p(x), "
+        "which calculates the natural logarithm of 1 + x.",
+        "",
+        "| Column | Original skewness | Log-transformed skewness |",
+        "|---|---:|---:|",
+    ])
+
+    for column, row in skewness.iterrows():
+        lines.append(
+            f"| {column} | "
+            f"{row['original_skewness']:.6f} | "
+            f"{row['log_skewness']:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "Log transformation reduces absolute skewness "
+        "for both variables. This does not establish normality.",
+        "Original values are preserved for subsequent tasks.",
+        "",
+        "### Top three correlations with delivery time",
+        "",
+        "Pearson correlations are ranked by absolute magnitude.",
+        "Identifiers, the target itself, cancellation and "
+        "refund outcomes are excluded from feature candidates.",
+        "",
+        "| Rank | Feature | Pearson correlation |",
+        "|---:|---|---:|",
+    ])
+
+    for rank, (feature, coefficient) in enumerate(
+        ranked.head(3).items(), start=1
+    ):
+        lines.append(
+            f"| {rank} | {feature} | {coefficient:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "Distance has the strongest positive correlation "
+        "with delivery time among the evaluated features.",
+        "Correlation does not establish causation.",
+        "Model feature eligibility is assessed separately in Part B.",
+        "",
+        "### Data-quality audit",
+        "",
+        f"Counting basis: {len(df.drop_duplicates())} "
+        "deduplicated raw order rows.",
+        "",
+        "Affected rows are counted once within each dimension. "
+        "The same row may be affected in multiple dimensions.",
+        "Missing cells and affected rows are different counts.",
+        "",
+        "The raw-data audit documents original cleaning defects. "
+        "It is separate from training-only exploratory statistics.",
+        "",
+        "The timestamp audit uses the stated January-April 2026 "
+        "window and a fixed reference date of 2026-12-06.",
+        "",
+        "| Dimension | Concrete defect | Affected rows | Cleaning step |",
+        "|---|---|---:|---|",
+    ])
+
+    for row in quality.itertuples(index=False):
+        lines.append(
+            f"| {row.dimension} | {row.defect} | "
+            f"{row.affected_rows} | {row.cleaning_step} |"
+        )
+
+    lines.extend([
+        "",
+        "All A7 analysis assertions passed.",
+        "No test-set data is used for skewness or correlation.",
+        "",
+    ])
+
+    print("A7: All exploratory analysis checks passed.")
 
 
     # Save the generated audit report.

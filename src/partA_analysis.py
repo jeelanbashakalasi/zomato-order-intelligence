@@ -189,3 +189,192 @@ def verify_numpy_analysis(merged, city_weather, delayed_by_city):
         "mean_diff": mean_diff,
         "tolerance": tolerance,
     }
+
+
+def build_eda_analysis(train, raw):
+    """Calculate A7 training statistics and raw data quality."""
+
+    # Verify the imputed training dataset.
+    assert train["order_id"].is_unique
+    assert train.isna().sum().sum() == 0
+
+    # A7(a): Skewness before and after log transformation.
+    values = train[
+        ["delivery_time_min", "order_value_inr"]
+    ]
+
+    assert values.ge(0).all().all()
+
+    transformed = np.log1p(values)
+
+    skewness = pd.DataFrame({
+        "original_skewness": values.skew(),
+        "log_skewness": transformed.skew(),
+    })
+
+    assert np.isfinite(skewness.to_numpy()).all()
+
+    # A7(b): Pearson correlation with delivery time.
+    features = [
+        "items",
+        "order_value_inr",
+        "distance_km",
+        "prep_time_min",
+        "rider_load",
+        "promo_used",
+        "is_value_outlier",
+    ]
+
+    correlation = (
+        train[features + ["delivery_time_min"]]
+        .corr(method="pearson")["delivery_time_min"]
+        .drop("delivery_time_min")
+    )
+
+    ranked = correlation.reindex(
+        correlation.abs().sort_values(
+            ascending=False
+        ).index
+    )
+
+    assert np.isfinite(ranked.to_numpy()).all()
+    assert ranked.between(-1, 1).all()
+
+    # A7(c): Audit original defects after deduplication.
+    df = raw.drop_duplicates().copy()
+
+    # Accuracy.
+    zero_items = df["items"].eq(0)
+    negative_distance = df["distance_km"].lt(0)
+
+    accuracy_rows = (
+        zero_items | negative_distance
+    ).sum()
+
+    # Completeness.
+    missing_columns = [
+        "distance_km",
+        "prep_time_min",
+        "rider_load",
+        "weather",
+    ]
+
+    missing = df[missing_columns].isna()
+    text_na = df["weather"].eq("NA")
+
+    completeness_rows = (
+        missing.any(axis=1) | text_na
+    ).sum()
+
+    # Consistency.
+    city = df["city"]
+
+    standard_city = (
+        city.str.strip()
+        .str.title()
+        .replace({"Bangalore": "Bengaluru"})
+    )
+
+    city_defect = city.ne(standard_city)
+
+    ts = df["order_ts"]
+
+    day_first = ts.str.contains("/", regex=False)
+    year_first = ~day_first
+
+    amount_defect = (
+        df["order_value_inr"].astype(str)
+        .str.contains("INR|,", regex=True)
+    )
+
+    consistency_rows = (
+        city_defect | day_first | amount_defect
+    ).sum()
+
+    # Timeliness: parse both original timestamp formats.
+    parsed = pd.concat([
+        pd.to_datetime(
+            ts[year_first],
+            format="%Y-%m-%d %H:%M",
+            errors="raise",
+        ),
+        pd.to_datetime(
+            ts[day_first],
+            format="%d/%m/%Y %H:%M",
+            errors="raise",
+        ),
+    ]).reindex(df.index)
+
+    assert parsed.notna().all()
+
+    outside = ~parsed.between(
+        pd.Timestamp("2026-01-01 00:00"),
+        pd.Timestamp("2026-04-30 23:59"),
+    )
+
+    # Fixed audit date for reproducibility.
+    future = parsed.gt(
+        pd.Timestamp("2026-12-06 00:00")
+    )
+
+    timeliness_rows = (outside | future).sum()
+
+    # Build the required four-dimension quality table.
+    quality = pd.DataFrame([
+        {
+            "dimension": "Accuracy",
+            "defect": (
+                f"{zero_items.sum()} zero-item rows; "
+                f"{negative_distance.sum()} negative distances"
+            ),
+            "affected_rows": int(accuracy_rows),
+            "cleaning_step": (
+                "A2 Step 4: Remove impossible values"
+            ),
+        },
+        {
+            "dimension": "Completeness",
+            "defect": (
+                f"{missing.sum().sum()} genuine missing cells; "
+                f"{text_na.sum()} weather text NA values"
+            ),
+            "affected_rows": int(completeness_rows),
+            "cleaning_step": (
+                "A2 Step 2: Standardize NA; "
+                "A4: Impute missing values"
+            ),
+        },
+        {
+            "dimension": "Consistency",
+            "defect": (
+                f"{city_defect.sum()} inconsistent cities; "
+                f"{day_first.sum()} day-first timestamps; "
+                f"{amount_defect.sum()} formatted amounts"
+            ),
+            "affected_rows": int(consistency_rows),
+            "cleaning_step": (
+                "A2 Steps 2 and 3: "
+                "Standardize strings and correct types"
+            ),
+        },
+        {
+            "dimension": "Timeliness",
+            "defect": (
+                f"{outside.sum()} outside date range; "
+                f"{future.sum()} future timestamps"
+            ),
+            "affected_rows": int(timeliness_rows),
+            "cleaning_step": (
+                "A2 Step 3: Parse timestamps; "
+                "A3: Validate date range"
+            ),
+        },
+    ])
+
+    assert len(quality) == 4
+    assert quality["dimension"].is_unique
+    assert quality["affected_rows"].between(
+        0, len(df)
+    ).all()
+
+    return skewness, ranked, quality
