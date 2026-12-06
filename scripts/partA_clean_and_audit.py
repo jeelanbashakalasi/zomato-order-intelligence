@@ -14,6 +14,7 @@ from src.partA_analysis import (
     build_training_analysis,
     verify_numpy_analysis,
     build_eda_analysis,
+    build_hypothesis_analysis,
 )
 
 
@@ -574,6 +575,318 @@ def main():
     ])
 
     print("A7: All exploratory analysis checks passed.")
+
+
+    # A8: Statistical hypothesis testing.
+    hypothesis = build_hypothesis_analysis(train_imputed)
+
+    alpha = hypothesis["alpha"]
+    weather_result = hypothesis["weather_result"]
+    city_result = hypothesis["city_result"]
+    chi_result = hypothesis["chi_result"]
+    ci = hypothesis["confidence_interval"]
+
+    def decision(pvalue):
+        return (
+            "Reject H0"
+            if pvalue <= alpha
+            else "Fail to reject H0"
+        )
+
+    print("\nA8: Statistical hypothesis tests")
+
+    print("Clear normality:", hypothesis["clear_normality"])
+    print("Rain normality:", hypothesis["rain_normality"])
+    print(hypothesis["weather_test_name"], weather_result)
+    print(hypothesis["city_test_name"], city_result)
+    print("Chi-square:", chi_result.statistic)
+    print("Chi-square p-value:", chi_result.pvalue)
+    print("95% confidence interval:", ci["lower"], ci["upper"])
+
+    lines.extend([
+        "",
+        "## A8 - Hypothesis Tests and Statistical Inference",
+        "",
+        "All statistical tests use the imputed training set only. "
+        "The significance level is 0.05.",
+        "",
+        "### A8.1 - Weather and delivery time",
+        "",
+        "#### Shapiro-Wilk normality tests",
+        "",
+        "- H0: Delivery times follow a normal distribution "
+        "within the weather group.",
+        "- H1: Delivery times do not follow a normal distribution.",
+        "",
+        "Random samples of 500 orders per weather group "
+        "are selected without replacement using seed 42.",
+        "",
+        "| Weather | Sample size | W statistic | p-value | Alpha | Decision |",
+        "|---|---:|---:|---:|---:|---|",
+    ])
+
+    for name, key in (
+        ("clear", "clear_normality"),
+        ("rain", "rain_normality"),
+    ):
+        normality = hypothesis[key]
+
+        lines.append(
+            f"| {name} | "
+            f"{hypothesis['normality_sample_size']} | "
+            f"{normality.statistic:.8f} | "
+            f"{normality.pvalue:.8e} | "
+            f"{alpha} | "
+            f"{decision(normality.pvalue)} |"
+        )
+
+    lines.extend([
+        "",
+        f"Selected test: {hypothesis['weather_test_name']}.",
+        "",
+        f"Justification: {hypothesis['weather_reason']}",
+        "",
+        "Only clear and rain groups are compared; "
+        "heavy_rain is excluded from this comparison.",
+        "",
+        "| Weather | Orders | Mean delivery (min) | Median (min) |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for row in hypothesis["weather_summary"].itertuples(index=False):
+        lines.append(
+            f"| {row.weather} | {row.count} | "
+            f"{row.mean:.6f} | {row.median:.6f} |"
+        )
+
+    if hypothesis["both_normal"]:
+        weather_h0 = "Mean delivery times are equal."
+        weather_h1 = "Mean delivery times differ."
+        weather_statistic = "t"
+    else:
+        weather_h0 = (
+            "Clear and rain delivery-time distributions are equal."
+        )
+        weather_h1 = (
+            "Clear and rain delivery-time distributions differ."
+        )
+        weather_statistic = "U"
+
+    weather_summary = hypothesis["weather_summary"].set_index(
+        "weather"
+    )
+
+    mean_difference = (
+        weather_summary.loc["rain", "mean"]
+        - weather_summary.loc["clear", "mean"]
+    )
+
+    if weather_result.pvalue <= alpha:
+        weather_business = (
+            "Delivery times differ significantly between clear "
+            "and rain conditions, supporting weather-aware "
+            "delivery planning."
+        )
+    else:
+        weather_business = (
+            "There is insufficient statistical evidence "
+            "to justify different delivery planning for "
+            "clear and rain conditions from this test alone."
+        )
+
+    lines.extend([
+        "",
+        f"- H0: {weather_h0}",
+        f"- H1: {weather_h1}",
+        "",
+        "| Parameter | Result |",
+        "|---|---|",
+        f"| Test | {hypothesis['weather_test_name']} |",
+        f"| {weather_statistic} statistic | "
+        f"{weather_result.statistic:.8f} |",
+        f"| p-value | {weather_result.pvalue:.8e} |",
+        f"| Significance level | {alpha} |",
+        f"| Decision | {decision(weather_result.pvalue)} |",
+        f"| Mean difference (rain minus clear, min) | "
+        f"{mean_difference:.6f} |",
+        "",
+        f"Business decision: {weather_business}",
+        "",
+        "The Mann-Whitney U test compares distributions, "
+        "not means directly; the observed mean difference "
+        "is reported descriptively.",
+        "",
+        "### A8.2 - Delivery time across five cities",
+        "",
+        "The city test is selected using the normality "
+        "decision from A8.1, as specified in the assignment.",
+        "",
+        f"Selected test: {hypothesis['city_test_name']}.",
+        "",
+        "| City | Orders | Mean delivery (min) | Median (min) |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for city, row in hypothesis["city_summary"].iterrows():
+        lines.append(
+            f"| {city} | {int(row['count'])} | "
+            f"{row['mean']:.6f} | {row['median']:.6f} |"
+        )
+
+    if hypothesis["both_normal"]:
+        city_h0 = "All five cities have equal mean delivery times."
+        city_h1 = "At least one city has a different mean."
+        city_statistic = "F"
+    else:
+        city_h0 = (
+            "Delivery-time distributions are equal "
+            "across all five cities."
+        )
+        city_h1 = (
+            "At least one city has a different "
+            "delivery-time distribution."
+        )
+        city_statistic = "H"
+
+    if city_result.pvalue <= alpha:
+        city_business = (
+            "At least one city differs statistically, "
+            "so city-specific delivery investigation is warranted."
+        )
+    else:
+        city_business = (
+            "There is insufficient statistical evidence of "
+            "a city-level difference to justify different "
+            "delivery targets solely from this test."
+        )
+
+    lines.extend([
+        "",
+        f"- H0: {city_h0}",
+        f"- H1: {city_h1}",
+        "",
+        "| Parameter | Result |",
+        "|---|---|",
+        f"| Test | {hypothesis['city_test_name']} |",
+        f"| {city_statistic} statistic | "
+        f"{city_result.statistic:.8f} |",
+        f"| p-value | {city_result.pvalue:.8e} |",
+        f"| Significance level | {alpha} |",
+        f"| Decision | {decision(city_result.pvalue)} |",
+        "",
+        f"Business decision: {city_business}",
+        "",
+        "A non-significant result does not prove that "
+        "all cities have identical delivery times.",
+        "",
+        "### A8.3 - Payment mode and cancellation",
+        "",
+        "- H0: Payment mode and cancellation are independent.",
+        "- H1: Payment mode and cancellation are associated.",
+        "",
+        "#### Observed frequency table",
+        "",
+        "| Payment mode | Not cancelled (0) | Cancelled (1) |",
+        "|---|---:|---:|",
+    ])
+
+    for mode, row in hypothesis["observed"].iterrows():
+        lines.append(
+            f"| {mode} | {int(row[0])} | {int(row[1])} |"
+        )
+
+    lines.extend([
+        "",
+        "#### Expected frequency table",
+        "",
+        "| Payment mode | Not cancelled (0) | Cancelled (1) |",
+        "|---|---:|---:|",
+    ])
+
+    for mode, row in hypothesis["expected"].iterrows():
+        lines.append(
+            f"| {mode} | {row[0]:.6f} | {row[1]:.6f} |"
+        )
+
+    minimum_expected = (
+        hypothesis["expected"].to_numpy().min()
+    )
+
+    if chi_result.pvalue <= alpha:
+        chi_business = (
+            "Payment mode is statistically associated with "
+            "cancellation and merits further risk analysis."
+        )
+    else:
+        chi_business = (
+            "There is insufficient statistical evidence "
+            "of an association between payment mode and cancellation."
+        )
+
+    lines.extend([
+        "",
+        "| Parameter | Result |",
+        "|---|---|",
+        "| Test | Chi-square test of independence |",
+        f"| Chi-square statistic | {chi_result.statistic:.8f} |",
+        f"| Degrees of freedom | {chi_result.dof} |",
+        f"| p-value | {chi_result.pvalue:.8e} |",
+        f"| Minimum expected frequency | {minimum_expected:.6f} |",
+        f"| Significance level | {alpha} |",
+        f"| Decision | {decision(chi_result.pvalue)} |",
+        "",
+        f"Business decision: {chi_business}",
+        "",
+        "All expected cell frequencies are at least five.",
+        "",
+        "Association does not prove causation because other "
+        "variables may influence both payment mode and cancellation.",
+        "",
+        "### A8.4 - 95% confidence interval",
+        "",
+        "Formula: mean +/- 1.96 * sample standard deviation / sqrt(n).",
+        "",
+        "| Parameter | Result |",
+        "|---|---:|",
+        f"| Sample size | {ci['n']} |",
+        f"| Sample mean (min) | {ci['mean']:.8f} |",
+        f"| Sample standard deviation | {ci['sd']:.8f} |",
+        f"| Standard error | {ci['se']:.8f} |",
+        f"| Margin of error | {ci['margin']:.8f} |",
+        "| Critical value | 1.96 |",
+        "| Confidence level | 95% |",
+        f"| Alpha | {alpha} |",
+        f"| Lower bound (min) | {ci['lower']:.8f} |",
+        f"| Upper bound (min) | {ci['upper']:.8f} |",
+        "",
+        "Interpretation: If sampling and interval construction "
+        "were repeated under the same assumptions, approximately "
+        "95% of the resulting intervals would contain the "
+        "true population mean delivery time.",
+        "",
+        "This is an estimation procedure, not a separate "
+        "hypothesis test; H0, H1, test statistic, p-value "
+        "and rejection decision are not applicable.",
+        "",
+        "### Type I and Type II errors for the weather test",
+        "",
+        "- Type I error: Concluding that clear and rain "
+        "delivery-time distributions differ when they do not, "
+        "potentially triggering unnecessary weather-specific changes.",
+        "",
+        "- Type II error: Failing to detect a real difference "
+        "between clear and rain delivery-time distributions, "
+        "potentially missing useful delivery-planning improvements.",
+        "",
+        "Statistical inference assumes independent observations; "
+        "repeated customers or restaurants may introduce dependence.",
+        "",
+        "All A8 statistical assertions passed. "
+        "No test-set data is used for A8 statistics.",
+        "",
+    ])
+
+    print("A8: All statistical hypothesis checks passed.")
 
 
     # Save the generated audit report.

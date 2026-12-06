@@ -246,3 +246,148 @@ The timestamp audit uses the stated January-April 2026 window and a fixed refere
 
 All A7 analysis assertions passed.
 No test-set data is used for skewness or correlation.
+
+
+## A8 - Hypothesis Tests and Statistical Inference
+
+All statistical tests use the imputed training set only. The significance level is 0.05.
+
+### A8.1 - Weather and delivery time
+
+#### Shapiro-Wilk normality tests
+
+- H0: Delivery times follow a normal distribution within the weather group.
+- H1: Delivery times do not follow a normal distribution.
+
+Random samples of 500 orders per weather group are selected without replacement using seed 42.
+
+| Weather | Sample size | W statistic | p-value | Alpha | Decision |
+|---|---:|---:|---:|---:|---|
+| clear | 500 | 0.96582349 | 2.17466742e-09 | 0.05 | Reject H0 |
+| rain | 500 | 0.98234381 | 9.23173757e-06 | 0.05 | Reject H0 |
+
+Selected test: Mann-Whitney U test.
+
+Justification: At least one Shapiro-Wilk test rejects normality.
+
+Only clear and rain groups are compared; heavy_rain is excluded from this comparison.
+
+| Weather | Orders | Mean delivery (min) | Median (min) |
+|---|---:|---:|---:|
+| clear | 6759 | 51.522903 | 49.700000 |
+| rain | 2053 | 57.468680 | 55.500000 |
+
+- H0: Clear and rain delivery-time distributions are equal.
+- H1: Clear and rain delivery-time distributions differ.
+
+| Parameter | Result |
+|---|---|
+| Test | Mann-Whitney U test |
+| U statistic | 5216525.00000000 |
+| p-value | 3.26991704e-65 |
+| Significance level | 0.05 |
+| Decision | Reject H0 |
+| Mean difference (rain minus clear, min) | 5.945777 |
+
+Business decision: Delivery times differ significantly between clear and rain conditions, supporting weather-aware delivery planning.
+
+The Mann-Whitney U test compares distributions, not means directly; the observed mean difference is reported descriptively.
+
+### A8.2 - Delivery time across five cities
+
+The city test is selected using the normality decision from A8.1, as specified in the assignment.
+
+Selected test: Kruskal-Wallis test.
+
+| City | Orders | Mean delivery (min) | Median (min) |
+|---|---:|---:|---:|
+| Bengaluru | 1892 | 54.113636 | 52.400000 |
+| Delhi | 1862 | 53.733727 | 52.000000 |
+| Hyderabad | 1733 | 53.510271 | 51.500000 |
+| Mumbai | 2119 | 54.000236 | 51.900000 |
+| Pune | 1962 | 54.168756 | 52.500000 |
+
+- H0: Delivery-time distributions are equal across all five cities.
+- H1: At least one city has a different delivery-time distribution.
+
+| Parameter | Result |
+|---|---|
+| Test | Kruskal-Wallis test |
+| H statistic | 2.99359158 |
+| p-value | 5.58898407e-01 |
+| Significance level | 0.05 |
+| Decision | Fail to reject H0 |
+
+Business decision: There is insufficient statistical evidence of a city-level difference to justify different delivery targets solely from this test.
+
+A non-significant result does not prove that all cities have identical delivery times.
+
+### A8.3 - Payment mode and cancellation
+
+- H0: Payment mode and cancellation are independent.
+- H1: Payment mode and cancellation are associated.
+
+#### Observed frequency table
+
+| Payment mode | Not cancelled (0) | Cancelled (1) |
+|---|---:|---:|
+| card | 1841 | 96 |
+| cod | 1574 | 247 |
+| upi | 4653 | 245 |
+| wallet | 874 | 38 |
+
+#### Expected frequency table
+
+| Payment mode | Not cancelled (0) | Cancelled (1) |
+|---|---:|---:|
+| card | 1810.269022 | 126.730978 |
+| cod | 1701.858487 | 119.141513 |
+| upi | 4577.541388 | 320.458612 |
+| wallet | 852.331104 | 59.668896 |
+
+| Parameter | Result |
+|---|---|
+| Test | Chi-square test of independence |
+| Chi-square statistic | 182.22491195 |
+| Degrees of freedom | 3 |
+| p-value | 2.91723252e-39 |
+| Minimum expected frequency | 59.668896 |
+| Significance level | 0.05 |
+| Decision | Reject H0 |
+
+Business decision: Payment mode is statistically associated with cancellation and merits further risk analysis.
+
+All expected cell frequencies are at least five.
+
+Association does not prove causation because other variables may influence both payment mode and cancellation.
+
+### A8.4 - 95% confidence interval
+
+Formula: mean +/- 1.96 * sample standard deviation / sqrt(n).
+
+| Parameter | Result |
+|---|---:|
+| Sample size | 9568 |
+| Sample mean (min) | 53.91660744 |
+| Sample standard deviation | 14.55747680 |
+| Standard error | 0.14882487 |
+| Margin of error | 0.29169675 |
+| Critical value | 1.96 |
+| Confidence level | 95% |
+| Alpha | 0.05 |
+| Lower bound (min) | 53.62491069 |
+| Upper bound (min) | 54.20830419 |
+
+Interpretation: If sampling and interval construction were repeated under the same assumptions, approximately 95% of the resulting intervals would contain the true population mean delivery time.
+
+This is an estimation procedure, not a separate hypothesis test; H0, H1, test statistic, p-value and rejection decision are not applicable.
+
+### Type I and Type II errors for the weather test
+
+- Type I error: Concluding that clear and rain delivery-time distributions differ when they do not, potentially triggering unnecessary weather-specific changes.
+
+- Type II error: Failing to detect a real difference between clear and rain delivery-time distributions, potentially missing useful delivery-planning improvements.
+
+Statistical inference assumes independent observations; repeated customers or restaurants may introduce dependence.
+
+All A8 statistical assertions passed. No test-set data is used for A8 statistics.

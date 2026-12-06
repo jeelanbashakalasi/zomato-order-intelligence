@@ -1,6 +1,7 @@
 """Training-only analysis for Part A."""
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 
 def build_training_analysis():
@@ -378,3 +379,197 @@ def build_eda_analysis(train, raw):
     ).all()
 
     return skewness, ranked, quality
+
+
+def build_hypothesis_analysis(train):
+    """Perform A8 statistical tests on imputed training data."""
+
+    alpha = 0.05
+
+    # Verify the training dataset.
+    assert train["order_id"].is_unique
+    assert train.isna().sum().sum() == 0
+    assert train["cancelled"].isin([0, 1]).all()
+
+    delivery = train["delivery_time_min"]
+
+    assert np.isfinite(delivery.to_numpy()).all()
+
+    # A8(1): Clear and rain delivery-time groups.
+    clear = train.loc[
+        train["weather"].eq("clear"),
+        "delivery_time_min",
+    ]
+
+    rain = train.loc[
+        train["weather"].eq("rain"),
+        "delivery_time_min",
+    ]
+
+    assert len(clear) >= 500
+    assert len(rain) >= 500
+
+    # Reproducible random samples for normality testing.
+    clear_sample = clear.sample(
+        n=500,
+        random_state=42,
+        replace=False,
+    )
+
+    rain_sample = rain.sample(
+        n=500,
+        random_state=42,
+        replace=False,
+    )
+
+    clear_normality = stats.shapiro(clear_sample)
+    rain_normality = stats.shapiro(rain_sample)
+
+    both_normal = (
+        clear_normality.pvalue > alpha
+        and rain_normality.pvalue > alpha
+    )
+
+    # Select the weather comparison test.
+    if both_normal:
+        weather_test_name = "Independent two-sample Welch t-test"
+
+        weather_result = stats.ttest_ind(
+            clear,
+            rain,
+            equal_var=False,
+            alternative="two-sided",
+        )
+
+        weather_reason = (
+            "Neither Shapiro-Wilk test rejects normality."
+        )
+
+    else:
+        weather_test_name = "Mann-Whitney U test"
+
+        weather_result = stats.mannwhitneyu(
+            clear,
+            rain,
+            alternative="two-sided",
+            method="asymptotic",
+        )
+
+        weather_reason = (
+            "At least one Shapiro-Wilk test rejects normality."
+        )
+
+    weather_summary = pd.DataFrame({
+        "weather": ["clear", "rain"],
+        "count": [len(clear), len(rain)],
+        "mean": [clear.mean(), rain.mean()],
+        "median": [clear.median(), rain.median()],
+    })
+
+    # A8(2): Delivery-time comparison across five cities.
+    cities = sorted(train["city"].unique())
+
+    city_groups = [
+        train.loc[
+            train["city"].eq(city),
+            "delivery_time_min",
+        ].to_numpy()
+        for city in cities
+    ]
+
+    assert len(city_groups) == 5
+    assert sum(map(len, city_groups)) == len(train)
+
+    city_summary = (
+        train.groupby("city")["delivery_time_min"]
+        .agg(["count", "mean", "median"])
+    )
+
+    if both_normal:
+        city_test_name = "One-way ANOVA"
+        city_result = stats.f_oneway(*city_groups)
+
+    else:
+        city_test_name = "Kruskal-Wallis test"
+        city_result = stats.kruskal(*city_groups)
+
+    # A8(3): Payment mode and cancellation independence.
+    observed = pd.crosstab(
+        train["payment_mode"],
+        train["cancelled"],
+    )
+
+    chi_result = stats.chi2_contingency(observed)
+
+    expected = pd.DataFrame(
+        chi_result.expected_freq,
+        index=observed.index,
+        columns=observed.columns,
+    )
+
+    assert observed.shape == (4, 2)
+    assert observed.to_numpy().sum() == len(train)
+    assert np.isclose(
+        expected.to_numpy().sum(),
+        len(train),
+    )
+    assert (expected.to_numpy() >= 5).all()
+    assert chi_result.dof == 3
+
+    # A8(4): 95% confidence interval of the mean.
+    n = len(delivery)
+    mean = float(delivery.mean())
+    sd = float(delivery.std(ddof=1))
+    se = sd / np.sqrt(n)
+    margin = 1.96 * se
+
+    lower = mean - margin
+    upper = mean + margin
+
+    assert lower < mean < upper
+    assert np.isfinite([
+        mean, sd, se, margin, lower, upper,
+    ]).all()
+
+    # Validate all statistical test outputs.
+    for result in (
+        clear_normality,
+        rain_normality,
+        weather_result,
+        city_result,
+        chi_result,
+    ):
+        assert np.isfinite([
+            result.statistic,
+            result.pvalue,
+        ]).all()
+
+        assert 0 <= result.pvalue <= 1
+
+    # Return full-precision results for report generation.
+    return {
+        "alpha": alpha,
+        "clear_normality": clear_normality,
+        "rain_normality": rain_normality,
+        "normality_sample_size": 500,
+        "both_normal": both_normal,
+        "weather_test_name": weather_test_name,
+        "weather_reason": weather_reason,
+        "weather_result": weather_result,
+        "weather_summary": weather_summary,
+        "city_test_name": city_test_name,
+        "city_result": city_result,
+        "city_summary": city_summary,
+        "observed": observed,
+        "expected": expected,
+        "chi_result": chi_result,
+        "confidence_interval": {
+            "n": n,
+            "mean": mean,
+            "sd": sd,
+            "se": se,
+            "margin": margin,
+            "lower": lower,
+            "upper": upper,
+        },
+    }
