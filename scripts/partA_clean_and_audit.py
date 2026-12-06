@@ -10,7 +10,10 @@ from src.cleaning import (
     flag_outliers,
     impute_train_test,
 )
-from src.partA_analysis import build_training_analysis
+from src.partA_analysis import (
+    build_training_analysis,
+    verify_numpy_analysis,
+)
 
 
 def validate_cleaned_orders(df):
@@ -375,6 +378,99 @@ def main():
 
     print("A5: All merge and aggregation checks passed.")
 
+
+    # A6: Verify pandas results using vectorized NumPy.
+    numpy_result = verify_numpy_analysis(
+        merged, city_weather, delayed_by_city
+    )
+
+    print("\nA6: NumPy delayed delivery percentages")
+    print(numpy_result["percentages"])
+
+    print("\nA6: NumPy city-weather mean matrix")
+    print("Cities:", numpy_result["cities"])
+    print("Weather:", numpy_result["weathers"])
+    print(numpy_result["means"])
+
+    print(
+        "Maximum delayed percentage difference:",
+        numpy_result["pct_diff"],
+    )
+    print(
+        "Maximum mean delivery difference:",
+        numpy_result["mean_diff"],
+    )
+    print("Absolute tolerance:", numpy_result["tolerance"])
+
+    # Add A6 results to the generated Markdown report.
+    lines.extend([
+        "",
+        "## A6 - NumPy Operations",
+        "",
+        "The same imputed merged training dataset from A5 "
+        "is used for all calculations.",
+        "",
+        "Boolean masks, broadcasting and axis operations "
+        "are used without Python loops over data rows.",
+        "",
+        "### Delayed delivery percentage comparison",
+        "",
+        "| City | Pandas (%) | NumPy (%) |",
+        "|---|---:|---:|",
+    ])
+
+    for city_name, pandas_value, numpy_value in zip(
+        numpy_result["cities"],
+        numpy_result["pandas_pct"],
+        numpy_result["percentages"],
+    ):
+        lines.append(
+            f"| {city_name} | {pandas_value:.6f} | "
+            f"{numpy_value:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "### NumPy city-weather mean delivery matrix (minutes)",
+        "",
+        "| City | "
+        + " | ".join(numpy_result["weathers"]) + " |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for city_name, values in zip(
+        numpy_result["cities"],
+        numpy_result["means"],
+    ):
+        formatted_values = " | ".join(
+            f"{value:.6f}" for value in values
+        )
+        lines.append(
+            f"| {city_name} | {formatted_values} |"
+        )
+
+    lines.extend([
+        "",
+        "### Numerical agreement verification",
+        "",
+        "| Parameter | Result |",
+        "|---|---:|",
+        f"| Maximum delayed percentage difference | {numpy_result['pct_diff']:.16e} |",
+        f"| Maximum mean delivery difference | {numpy_result['mean_diff']:.16e} |",
+        f"| Absolute tolerance | {numpy_result['tolerance']:.1e} |",
+        "| Relative tolerance | 0 |",
+        "| Delayed percentage agreement | PASS |",
+        "| Mean delivery matrix agreement | PASS |",
+        "",
+        "Both NumPy results agree with the A5 pandas results "
+        "within the required absolute tolerance of 1e-6.",
+        "",
+        "Comparisons use full-precision values before rounding.",
+        "No test-set data is used for A6 statistics.",
+        "",
+    ])
+
+    print("A6: All NumPy agreement checks passed.")
 
 
     # Save the generated audit report.

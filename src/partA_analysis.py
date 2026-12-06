@@ -1,5 +1,5 @@
 """Training-only analysis for Part A."""
-
+import numpy as np
 import pandas as pd
 
 
@@ -88,3 +88,104 @@ def build_training_analysis():
     )
 
     return merged, city_weather, delayed_by_city
+
+
+def verify_numpy_analysis(merged, city_weather, delayed_by_city):
+    """Recompute A5 statistics using vectorized NumPy operations."""
+
+    # Convert the same merged training columns to NumPy arrays.
+    delivery = merged["delivery_time_min"].to_numpy()
+    city = merged["city"].to_numpy()
+    weather = merged["weather"].to_numpy()
+
+    assert delivery.shape == city.shape == weather.shape
+    assert np.isfinite(delivery).all()
+
+    cities = np.unique(city)
+    weathers = np.unique(weather)
+
+    assert len(cities) == 5
+    assert len(weathers) == 3
+
+    # Create Boolean masks using broadcasting.
+    city_mask = city[:, None] == cities[None, :]
+    weather_mask = weather[:, None] == weathers[None, :]
+
+    # A6(a): Vectorized delayed delivery percentages.
+    delayed_mask = delivery > 60
+
+    total_counts = city_mask.sum(axis=0)
+    delayed_counts = (
+        city_mask & delayed_mask[:, None]
+    ).sum(axis=0)
+
+    assert (total_counts > 0).all()
+    assert total_counts.sum() == len(delivery)
+    assert delayed_counts.sum() == delayed_mask.sum()
+
+    percentages = delayed_counts / total_counts * 100
+
+    # A6(b): Vectorized city-weather mean matrix.
+    combined_mask = (
+        city_mask[:, :, None] & weather_mask[:, None, :]
+    )
+
+    counts = combined_mask.sum(axis=0)
+
+    assert (counts > 0).all()
+    assert counts.sum() == len(delivery)
+
+    totals = (
+        combined_mask * delivery[:, None, None]
+    ).sum(axis=0)
+
+    means = totals / counts
+
+    assert means.shape == (5, 3)
+    assert np.isfinite(means).all()
+
+    # Align the A5 Pandas results with NumPy category order.
+    pandas_pct = (
+        delayed_by_city.set_index("city")
+        .reindex(cities)["delayed_percentage"]
+        .to_numpy()
+    )
+
+    pandas_means = (
+        city_weather.pivot(
+            index="city",
+            columns="weather",
+            values="mean_delivery_time_min",
+        )
+        .reindex(index=cities, columns=weathers)
+        .to_numpy()
+    )
+
+    # Calculate maximum absolute differences.
+    pct_diff = np.max(np.abs(percentages - pandas_pct))
+    mean_diff = np.max(np.abs(means - pandas_means))
+
+    # Verify strict absolute tolerance.
+    tolerance = 1e-6
+
+    assert np.allclose(
+        percentages, pandas_pct,
+        atol=tolerance, rtol=0,
+    )
+
+    assert np.allclose(
+        means, pandas_means,
+        atol=tolerance, rtol=0,
+    )
+
+    return {
+        "cities": cities,
+        "weathers": weathers,
+        "percentages": percentages,
+        "means": means,
+        "pandas_pct": pandas_pct,
+        "pandas_means": pandas_means,
+        "pct_diff": pct_diff,
+        "mean_diff": mean_diff,
+        "tolerance": tolerance,
+    }

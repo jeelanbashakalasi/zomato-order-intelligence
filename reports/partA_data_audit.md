@@ -150,3 +150,46 @@ Cancellation rate is expressed as a proportion from 0 to 1.
 
 All merge and aggregation assertions passed.
 No test-set data is used for A5 statistics.
+
+
+## A6 - NumPy Operations
+
+The same imputed merged training dataset from A5 is used for all calculations.
+
+Boolean masks, broadcasting and axis operations are used without Python loops over data rows.
+
+### Delayed delivery percentage comparison
+
+| City | Pandas (%) | NumPy (%) |
+|---|---:|---:|
+| Bengaluru | 30.285412 | 30.285412 |
+| Delhi | 30.719656 | 30.719656 |
+| Hyderabad | 29.197923 | 29.197923 |
+| Mumbai | 30.108542 | 30.108542 |
+| Pune | 30.020387 | 30.020387 |
+
+### NumPy city-weather mean delivery matrix (minutes)
+
+| City | clear | heavy_rain | rain |
+|---|---:|---:|---:|
+| Bengaluru | 51.683033 | 65.616429 | 57.987857 |
+| Delhi | 51.387730 | 64.714094 | 57.213203 |
+| Hyderabad | 51.418014 | 65.838655 | 56.650411 |
+| Mumbai | 51.495473 | 64.611290 | 58.149884 |
+| Pune | 51.621429 | 67.693827 | 57.215187 |
+
+### Numerical agreement verification
+
+| Parameter | Result |
+|---|---:|
+| Maximum delayed percentage difference | 0.0000000000000000e+00 |
+| Maximum mean delivery difference | 1.0658141036401503e-13 |
+| Absolute tolerance | 1.0e-06 |
+| Relative tolerance | 0 |
+| Delayed percentage agreement | PASS |
+| Mean delivery matrix agreement | PASS |
+
+Both NumPy results agree with the A5 pandas results within the required absolute tolerance of 1e-6.
+
+Comparisons use full-precision values before rounding.
+No test-set data is used for A6 statistics.
