@@ -97,3 +97,76 @@ The regenerated tracked datasets and audit report showed no Git differences from
 ### Verification limitation
 
 The clean-checkout verification used an existing Python environment. Full dependency installation and fresh-environment reproduction remain pending for final project verification.
+
+---
+
+## Part B - Stage 1: Delivery-Time Regression Verification
+
+Verification date: 9 December 2026 (IST).
+
+Scope: local Stage 1 acceptance on branch `experiment/eta-tuning`, based on
+commit `8a61c1b` with the B6-B8 working-tree changes. The grouped commit,
+merge and public repository verification have not yet been performed.
+Environment: Windows, Python 3.12.10, existing project virtual environment.
+
+### Acceptance and regression checks
+
+| Verification | Result |
+|---|---|
+| Official Stage 1 acceptance criteria | 7/7 PASS (local review) |
+| Python source compilation | PASS |
+| Feature engineering | 10/10 PASS |
+| Preprocessing | 8/8 PASS |
+| Part A validation | 12/12 PASS |
+| Installed dependency compatibility | No broken requirements found |
+| Cache-independent reproduction | 7/7 PASS |
+| B7 source restoration | 5/5 PASS |
+
+Commands executed successfully from the repository root:
+
+```powershell
+python -m py_compile scripts/partB_eta.py src/eta_tuning.py src/eta_residuals.py src/features.py
+python -m tests.partB_feature_checks
+python -m tests.partB_preprocessing_checks
+python -m tests.partA_assertion_checks
+python -m pip check
+python -m tests.partB_eta_reproduction_checks
+```
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Training / held-out test orders | 9568 / 2392 |
+| Development configurations / FINAL rows | 65 / 1 |
+| Selected model | Lasso (ETA_LASSO_05, alpha=0.01) |
+| Baseline test RMSE (minutes) | 14.749624 |
+| Final test RMSE (minutes) | 5.581987 |
+| Final test MAE (minutes) | 4.150628 |
+| Final test R-squared | 0.856765 |
+| Required / achieved RMSE reduction | 30% / 62.155055% |
+| Missing-distance test orders | 91 |
+| Saved artefact size (bytes) | 3414 |
+| Maximum difference in five-row reload check (minutes) | 0.0 |
+
+Artefact: `models/eta_pipeline.joblib`
+
+SHA-256: `c90620421f76cbd8d0375f69e11d93db8b304fc04edf0931b94a1b16e8d995d7`
+
+The cache-independent audit reproduced the frozen pipeline's predictions,
+FINAL metrics and residual/segment results without the external evaluation
+cache. No model training, tuning or experiment logging was performed.
+The model, report, datasets and experiment log remained unchanged during
+that audit. Only load trusted joblib artefacts after verifying provenance
+and checksum.
+
+An accidentally removed B7 wrapper was restored from its previously verified
+source. The restored wrapper reproduced the prior residual results, and the
+protected model and experiment log hashes matched. The B8 saving function
+was preserved; serialization was not repeated.
+
+The detailed evidence, limitations and installed dependency versions are in
+`reports/partB_eta_model.md` (Stage 1 Final Acceptance and Reproduction).
+The current results concern synthetic data. Fresh-clone and fresh-environment
+verification, the final dependency manifest, API verification and public
+publication checks remain pending. No evaluator marks are claimed.

@@ -82,7 +82,7 @@ The baseline test RMSE is a reporting figure only.
 Model selection and hyperparameter tuning will use
 training data and validation results exclusively.
 
-Final model evaluation: Pending.
+Final model evaluation: Completed. See Task 6 for verified results.
 
 ### Reproduction Command
 
@@ -1248,7 +1248,7 @@ However, OOB scoring is an internal forest estimate.
 Preprocessing is fitted on the fitting partition,
 rather than separately for each bootstrap sample.
 
-The independent validation partition provides an
+The held-out validation partition provides an
 additional evaluation of the fitted pipeline.
 
 The optional Random Forest test R-squared is not
@@ -1550,3 +1550,1193 @@ existing run IDs rather than creating duplicate
 experiment entries.
 
 Verification date: 8 December 2026.
+
+
+## Task 6: Validation Protocol, Tuning and Experiment Tracking
+
+### Objective
+
+The objective is to select the best ETA regression
+configuration using training-only evaluation and
+measure its final performance on the held-out
+test dataset.
+
+### Validation Protocol
+
+| Parameter | Value |
+|---|---|
+| Original training orders | 9568 |
+| Fixed fitting partition | 7654 |
+| Fixed validation partition | 1914 |
+| Held-out test orders | 2392 |
+| Cross-validation folds | 5 |
+| Shuffle | True |
+| Random seed | 42 |
+| Primary selection metric | Mean CV RMSE |
+
+All model selection and hyperparameter tuning
+decisions use training data only.
+
+Preprocessing is fitted inside each CV training
+fold. The fixed ETA validation split is reused
+for every development configuration.
+
+The restaurant frequency dictionary is computed
+from the original training set, as permitted
+because it does not use the target.
+
+The fixed ETA validation partition has the same
+membership as the first shuffled CV validation
+fold. These scores are therefore not independent
+estimates of generalisation performance.
+
+The original test dataset is not used for
+hyperparameter tuning or model selection.
+
+### Exhaustive Grid Search
+
+Ridge regression was tuned using GridSearchCV
+during Task 4.
+
+The logarithmic alpha grid contains nine values
+generated using np.logspace(-3, 5, 9).
+
+| Parameter | Result |
+|---|---|
+| Search configurations | 9 |
+| Cross-validation folds | 5 |
+| Selected alpha | 1.0 |
+| Mean CV RMSE | 5.417757 |
+| CV RMSE standard deviation | 0.170116 |
+| Fixed validation RMSE | 5.422605 |
+
+All nine configurations are recorded in the
+experiment log.
+
+### Randomized Hyperparameter Search
+
+XGBoost was selected as the second model family
+for hyperparameter search.
+
+The reusable tuning implementation is located in
+`src/eta_tuning.py` and is invoked from
+`scripts/partB_eta.py`.
+
+#### Search Space
+
+| Hyperparameter | Candidate values |
+|---|---|
+| n_estimators | 100, 200, 300, 400 |
+| max_depth | 2, 3, 4 |
+| learning_rate | 0.03, 0.05, 0.1 |
+| subsample | 0.8, 1.0 |
+| colsample_bytree | 0.8, 1.0 |
+| reg_lambda | 1.0, 5.0 |
+
+| Search setting | Value |
+|---|---|
+| Total possible configurations | 288 |
+| Randomly sampled configurations | 20 |
+| Random seed | 42 |
+| CV folds | 5 |
+| CV model fits | 100 |
+| Fixed validation fits | 20 |
+| Total search and validation fits | 120 |
+| Scoring | neg_root_mean_squared_error |
+| CPU workers | 1 |
+| Automatic full-training refit | False |
+| Early stopping during search | Disabled |
+
+All 20 sampled configurations were unique and
+reproducible with random_state=42.
+
+Early stopping was disabled during cross-validation
+and the corresponding fixed validation fits.
+The separate early-stopping experiment from
+Task 5 remains preserved.
+
+### Randomized Search Results
+
+All RMSE values are in minutes.
+
+| Run ID | Mean CV RMSE | CV RMSE std | Validation RMSE |
+|---|---:|---:|---:|
+| ETA_XGB_RS_01 | 5.542910 | 0.169653 | 5.527475 |
+| ETA_XGB_RS_02 | 5.563814 | 0.190310 | 5.543411 |
+| ETA_XGB_RS_03 | 5.536577 | 0.173129 | 5.512007 |
+| ETA_XGB_RS_04 | 5.540535 | 0.179181 | 5.502028 |
+| ETA_XGB_RS_05 | 5.586742 | 0.182140 | 5.537953 |
+| ETA_XGB_RS_06 | 5.675518 | 0.194418 | 5.636891 |
+| ETA_XGB_RS_07 | 5.545163 | 0.176435 | 5.509512 |
+| ETA_XGB_RS_08 | 5.521758 | 0.172415 | 5.489248 |
+| ETA_XGB_RS_09 | 5.529116 | 0.174156 | 5.528893 |
+| ETA_XGB_RS_10 | 6.328786 | 0.228169 | 6.230067 |
+| ETA_XGB_RS_11 | 5.540516 | 0.170817 | 5.525067 |
+| ETA_XGB_RS_12 | 6.053193 | 0.203024 | 6.009115 |
+| ETA_XGB_RS_13 | 5.540118 | 0.176920 | 5.505497 |
+| ETA_XGB_RS_14 | 5.606704 | 0.172380 | 5.580276 |
+| ETA_XGB_RS_15 | 5.503544 | 0.188811 | 5.489591 |
+| ETA_XGB_RS_16 | 5.529646 | 0.175073 | 5.515563 |
+| ETA_XGB_RS_17 | 6.052956 | 0.212010 | 5.985529 |
+| ETA_XGB_RS_18 | 5.614826 | 0.187136 | 5.569080 |
+| ETA_XGB_RS_19 | 5.587379 | 0.158799 | 5.588793 |
+| ETA_XGB_RS_20 | 5.530450 | 0.181423 | 5.517383 |
+
+The complete parameter configurations are recorded
+as JSON in the params_json column of
+`experiments/experiment_log.csv`.
+
+#### Best Randomized XGBoost Configuration
+
+| Parameter | Selected value |
+|---|---|
+| Run ID | ETA_XGB_RS_15 |
+| n_estimators | 300 |
+| max_depth | 2 |
+| learning_rate | 0.05 |
+| subsample | 0.8 |
+| colsample_bytree | 0.8 |
+| reg_lambda | 1.0 |
+| objective | reg:squarederror |
+| eval_metric | rmse |
+| tree_method | hist |
+| device | cpu |
+| random_state | 42 |
+| n_jobs | 1 |
+| drop_first | False |
+
+The mean CV RMSE improved from 5.552471 for the
+initial XGBoost configuration to 5.503544 after
+randomized hyperparameter search.
+
+This represents approximately 0.88 percent
+reduction in mean CV RMSE.
+
+However, the tuned XGBoost model did not outperform
+the best regularised linear regression model.
+
+### Final Model Selection
+
+All 65 development configurations were ranked
+using the following selection rule:
+
+1. Lowest mean cross-validation RMSE.
+2. Lowest CV standard deviation in an exact tie.
+3. Alphabetical run ID in a further exact tie.
+
+Validation RMSE is reported as supporting evidence.
+No test metric is used for selection.
+
+#### Best Configuration Per Model Family
+
+| Model | Run ID | Mean CV RMSE | CV RMSE std | Validation RMSE |
+|---|---|---:|---:|---:|
+| Lasso | ETA_LASSO_05 | 5.414022 | 0.169405 | 5.411412 |
+| ElasticNet | ETA_ELASTICNET_03 | 5.417409 | 0.170076 | 5.420205 |
+| Ridge | ETA_RIDGE_04 | 5.417757 | 0.170116 | 5.422605 |
+| Linear Regression | ETA_LINEAR | 5.417791 | 0.170115 | 5.423207 |
+| XGBoost | ETA_XGB_RS_15 | 5.503544 | 0.188811 | 5.489591 |
+| Random Forest | ETA_RF_BASE | 5.879043 | 0.155267 | 5.828764 |
+| KNN | ETA_KNN_15 | 7.305787 | 0.244441 | 7.245420 |
+
+The selected final model is Lasso regression
+with alpha=0.01, corresponding to ETA_LASSO_05.
+
+The closest competing configuration is
+ETA_LASSO_04 with mean CV RMSE of 5.415718.
+
+The difference is approximately 0.001696 minutes.
+This is very small relative to the variation
+across CV folds, so the selected model should not
+be described as substantially superior to the
+other leading linear-family models.
+
+ETA_LASSO_06 has a lower fixed validation RMSE,
+but the predefined selection criterion is mean
+CV RMSE. The selection rule is not changed after
+observing the results.
+
+Lasso also offers a relatively simple and
+interpretable model with sparse coefficients.
+
+#### Selected Final Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | Lasso |
+| Selected run | ETA_LASSO_05 |
+| alpha | 0.01 |
+| fit_intercept | True |
+| max_iter | 100000 |
+| random_state | 42 |
+| selection | cyclic |
+| tol | 0.000001 |
+| drop_first | True |
+
+### Complete Training Refit
+
+Before refitting, the selected configuration
+was reproduced on the fixed ETA fitting and
+validation partitions.
+
+| Verification | Result |
+|---|---|
+| Fitting rows | 7654 |
+| Validation rows | 1914 |
+| Logged validation RMSE | 5.411412 |
+| Reproduced validation RMSE | 5.411412 |
+| Validation reproduction | PASS |
+
+The selected pipeline was then refitted using
+all 9568 original training orders.
+
+| Metric | Actual result |
+|---|---:|
+| Complete training rows | 9568 |
+| Processed features | 30 |
+| Design matrix rank with intercept | 31 |
+| Required matrix rank | 31 |
+| Training RMSE | 5.406298 |
+| Exactly zero coefficients | 11 |
+| Non-zero coefficients | 19 |
+
+The development validation fit had eight
+exactly zero coefficients, whereas the full
+training fit has eleven.
+
+The difference is expected because the
+coefficients are estimated from different
+training sample sizes. The selected model
+hyperparameters remain unchanged.
+
+Model convergence, full-rank verification,
+training frequency counts and prediction
+integrity checks passed.
+
+### Final Held-Out Test Evaluation
+
+The selected Lasso pipeline was evaluated on
+2392 held-out test orders after model selection
+and complete training refit.
+
+Train-test order ID overlap was zero.
+
+| Metric | Actual result |
+|---|---:|
+| Baseline test RMSE (minutes) | 14.749624 |
+| Required improvement | 30% |
+| Maximum target RMSE (minutes) | 10.324737 |
+| Final test RMSE (minutes) | 5.581987 |
+| Final test MAE (minutes) | 4.150628 |
+| Final test R-squared | 0.856765 |
+| Actual RMSE improvement | 62.155055% |
+| Target exceeded by | 32.155055 percentage points |
+| Success criterion achieved | Yes |
+
+RMSE improvement (%) =
+(1 - Final test RMSE / Baseline test RMSE) * 100
+
+The improvement is calculated using the
+unrounded baseline and final RMSE values.
+
+The final model achieves a 62.155055 percent
+reduction in test RMSE relative to the
+training-mean baseline.
+
+Therefore, the required minimum reduction
+of 30 percent has been achieved.
+
+This result supersedes the pending final
+evaluation status stated in Task 1.
+
+### Generalisation Assessment
+
+| Evaluation dataset | RMSE (minutes) |
+|---|---:|
+| Complete training dataset | 5.406298 |
+| Five-fold cross-validation mean | 5.414022 |
+| Fixed validation partition | 5.411412 |
+| Held-out test dataset | 5.581987 |
+
+The test RMSE is slightly higher than the
+development RMSE values.
+
+The observed difference does not indicate
+a large generalisation gap, although similar
+scores alone cannot prove the absence of
+overfitting or data leakage.
+
+### Experiment Tracking
+
+The final experiment log contains 66 records.
+
+| Model family | Development configurations |
+|---|---:|
+| Linear Regression | 1 |
+| KNN | 15 |
+| Ridge | 9 |
+| Lasso | 9 |
+| ElasticNet | 9 |
+| Random Forest | 1 |
+| XGBoost | 21 |
+| Total development records | 65 |
+| FINAL record | 1 |
+| Total records | 66 |
+
+All records use the following SHA-256 hash
+of the original data/train.csv file:
+
+`6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411`
+
+The required experiment columns are:
+
+`run_id, model, data_version, params_json, cv_rmse_mean, cv_rmse_std, val_rmse, test_rmse, test_mae, test_r2, notes`
+
+All three test metric columns remain empty in
+the 65 development records.
+
+Exactly one row has run_id=FINAL.
+
+The FINAL row preserves the selected
+configuration's parameters, cross-validation
+metrics and pre-refit validation RMSE.
+
+Its test metrics correspond to the pipeline
+refitted on the complete training dataset.
+
+| FINAL field | Actual result |
+|---|---|
+| run_id | FINAL |
+| model | Lasso |
+| cv_rmse_mean | 5.414022 |
+| cv_rmse_std | 0.169405 |
+| val_rmse | 5.411412 |
+| test_rmse | 5.581987 |
+| test_mae | 4.150628 |
+| test_r2 | 0.856765 |
+
+Values in this report are rounded for readability.
+The experiment log retains the full numerical
+precision.
+
+### Independent Verification
+
+The randomized search experiment verification
+passed all ten checks, including preservation
+of the previous 45 records, reproducibility of
+all 20 configurations and agreement of all
+60 recorded numerical metrics with the
+execution output.
+
+The final evaluation was independently checked
+using the saved predictions without retraining
+the model or generating new test predictions.
+
+| FINAL verification check | Result |
+|---|---|
+| Exactly 66 unique records | PASS |
+| Test metrics only in FINAL | PASS |
+| Selected configuration preserved | PASS |
+| Pre-refit validation RMSE preserved | PASS |
+| Training dataset SHA-256 | PASS |
+| Evaluation cache and dataset integrity | PASS |
+| All 2392 cached predictions aligned | PASS |
+| FINAL test metrics agreement | PASS |
+| Official improvement target | PASS |
+| Cached fitted pipeline integrity | PASS |
+
+Total independent FINAL verification checks:
+10/10 PASS.
+
+### Business Interpretation
+
+The original baseline assigns the same delivery
+time to every order, regardless of its distance,
+weather or restaurant characteristics.
+
+The selected model provides order-specific
+delivery-time estimates instead.
+
+On the held-out synthetic test dataset, the
+average absolute prediction error is
+approximately 4.15 minutes.
+
+The RMSE of approximately 5.58 minutes gives
+greater weight to larger prediction errors.
+
+The model explains approximately 85.68 percent
+of the delivery-time variation in the test data.
+R-squared is not a percentage accuracy measure.
+
+The improvement is plausible because the
+constant baseline does not use predictive
+features, while the synthetic data generator
+contains strong, largely linear relationships
+between delivery time and its inputs.
+
+The dataset is synthetic, and these results
+do not establish equivalent performance in
+a real food-delivery environment.
+
+Individual orders may experience substantially
+larger errors than the average. Segment-level
+reliability will be evaluated under Task 7.
+
+### Reproduction and Evaluation Protection
+
+Reusable implementation functions:
+
+- run_xgboost_randomized_search()
+- refit_selected_eta_model()
+- run_final_eta_evaluation(cache_path)
+
+These functions are defined in
+`scripts/partB_eta.py`.
+
+A temporary trusted local evaluation cache
+preserves the exact fitted pipeline and the
+2392 final test predictions for Tasks 7 and 8.
+
+The cache is not a submission artefact.
+
+The existing experiment log must not be
+overwritten or the final evaluation accidentally
+repeated during project development.
+
+The complete fresh-clone reproduction workflow
+will be documented and verified before submission.
+It must not depend on a machine-specific backup.
+
+Verification date: 8 December 2026.
+
+
+## Task 7: Residual and Segment Analysis
+
+### Objective
+
+The objective is to assess the reliability of
+the selected final ETA model across different
+cities and delivery-distance segments.
+
+Overall model performance alone may conceal
+segments with substantially larger errors.
+
+### Evaluation Protocol
+
+The analysis uses the final Lasso regression
+pipeline selected under Task 6, corresponding
+to experiment ETA_LASSO_05 with alpha=0.01.
+
+All 2392 existing held-out test predictions
+are reused from the verified final evaluation.
+
+No model retraining, additional model selection
+or new test predictions are performed.
+
+Residual is defined as:
+
+Residual = Actual delivery time - Predicted delivery time
+
+A positive residual indicates underprediction,
+whereas a negative residual indicates
+overprediction.
+
+Residual standard deviation is calculated using
+the population convention (ddof=0).
+
+All error metrics are expressed in minutes.
+
+### Overall Residual Statistics
+
+| Metric | Actual result |
+|---|---:|
+| Test orders | 2392 |
+| Residual mean | 0.008571 |
+| Residual standard deviation | 5.581981 |
+| RMSE | 5.581987 |
+| MAE | 4.150628 |
+
+The residual mean is close to zero, indicating
+very little overall signed prediction bias
+on the held-out test dataset.
+
+However, positive and negative residuals may
+cancel each other. A near-zero mean does not
+imply that individual predictions are accurate.
+
+The residual standard deviation indicates that
+prediction errors have a spread of approximately
+5.58 minutes around their mean.
+
+The overall RMSE and MAE match the verified
+FINAL experiment record from Task 6.
+
+### City-Wise Error Analysis
+
+| City | Orders | Residual mean | Residual SD | RMSE | MAE |
+|---|---:|---:|---:|---:|---:|
+| Bengaluru | 518 | 0.006607 | 5.283283 | 5.283288 | 4.094924 |
+| Delhi | 450 | 0.172456 | 5.476818 | 5.479532 | 4.033097 |
+| Hyderabad | 426 | -0.063332 | 5.437901 | 5.438269 | 3.878686 |
+| Mumbai | 525 | 0.194467 | 5.423838 | 5.427323 | 4.091555 |
+| Pune | 473 | -0.286767 | 6.247010 | 6.253588 | 4.633937 |
+
+All five cities collectively account for
+2392 test orders.
+
+Bengaluru has the lowest city-level RMSE
+of 5.283288 minutes.
+
+Hyderabad has the lowest city-level MAE
+of 3.878686 minutes.
+
+Pune has the highest city-level RMSE
+of 6.253588 minutes and the highest MAE
+of 4.633937 minutes.
+
+Therefore, Pune is the least reliable city
+segment according to RMSE in this evaluation.
+
+These descriptive differences do not establish
+that the city itself causes larger errors.
+
+### Distance Band Definitions
+
+The analysis reuses the distance boundaries
+defined during Task 2.
+
+| Distance segment | Definition |
+|---|---|
+| Short | 0 < distance <= 3 km |
+| Medium | 3 < distance <= 7 km |
+| Long | distance > 7 km |
+| Distance missing | Original distance_km is missing |
+
+The boundaries are mutually exclusive.
+
+Orders with missing original distance values
+are excluded from all three distance bands.
+
+Although the model pipeline imputes missing
+distances during preprocessing, the segment
+analysis uses the original distance_km column
+rather than the imputed values.
+
+### Distance-Wise Error Analysis
+
+| Distance segment | Orders | Residual mean | Residual SD | RMSE | MAE |
+|---|---:|---:|---:|---:|---:|
+| Short | 950 | 0.120103 | 4.348125 | 4.349784 | 3.486175 |
+| Medium | 1021 | -0.305346 | 4.954955 | 4.964354 | 3.962514 |
+| Long | 330 | 0.261626 | 6.308044 | 6.313468 | 4.952045 |
+| Distance missing | 91 | 1.448643 | 14.083601 | 14.157909 | 10.291595 |
+
+### Segment Coverage Verification
+
+| Coverage category | Orders |
+|---|---:|
+| Short distance | 950 |
+| Medium distance | 1021 |
+| Long distance | 330 |
+| Total known-distance orders | 2301 |
+| Missing-distance orders | 91 |
+| Total test orders | 2392 |
+
+Missing-distance orders represent 3.804348
+percent of the held-out test dataset.
+
+Every test order belongs to exactly one of
+the four distance segments.
+
+### Error Spread and Distance
+
+The residual standard deviation increases
+across the three known-distance bands:
+
+- Short: 4.348125 minutes.
+- Medium: 4.954955 minutes.
+- Long: 6.308044 minutes.
+
+The corresponding RMSE values also increase
+from 4.349784 to 4.964354 and 6.313468 minutes.
+
+The observed results therefore show a widening
+error pattern as delivery distance increases.
+
+This is descriptive evidence of non-constant
+error spread across distance segments.
+
+The model's ETA should consequently be
+communicated with greater uncertainty for
+long-distance deliveries than for short-distance
+deliveries.
+
+This analysis does not establish calibrated
+prediction intervals or guaranteed error limits.
+
+### Missing-Distance Analysis
+
+The 91 orders with missing distance information
+have an RMSE of 14.157909 minutes and a residual
+standard deviation of 14.083601 minutes.
+
+Their MAE is 10.291595 minutes, substantially
+higher than the overall MAE of 4.150628 minutes.
+
+The mean residual is positive at 1.448643 minutes,
+indicating average underprediction within this
+segment.
+
+Missing distance is the least reliable of the
+four evaluated distance segments.
+
+Median imputation allows the pipeline to produce
+a prediction when distance is unavailable, but
+it cannot recover the actual order-specific
+distance information.
+
+### Business Interpretation
+
+Across all 2392 held-out test orders, a typical
+ETA estimate is off by approximately 4.15 minutes
+on average in absolute terms.
+
+For short-distance orders, the average absolute
+prediction error is approximately 3.49 minutes,
+compared with 4.95 minutes for long-distance orders.
+
+For orders with missing distance information,
+the average absolute error increases to
+approximately 10.29 minutes.
+
+The platform could communicate greater
+uncertainty for long-distance orders and flag
+missing-distance estimates as lower confidence.
+
+Recovering missing distance information before
+generating an ETA could be investigated as a
+future improvement.
+
+These are business recommendations, not
+implemented confidence-calibration features.
+
+### Model Limitations
+
+The model is least reliable for orders with
+missing distance information, with an RMSE of
+14.157909 minutes, and its error spread also
+increases across the known-distance bands.
+
+Because the evaluation uses synthetic data,
+the observed performance may not generalise to
+real delivery environments with unpredictable
+traffic, operational disruptions and changing
+customer behaviour.
+
+### Technical Verification
+
+The reusable residual analysis implementation
+is located in:
+
+`src/eta_residuals.py`
+
+It provides the following functions:
+
+- summarize_residuals(frame)
+- analyze_eta_residuals(predictions)
+
+The execution wrapper is located in:
+
+`scripts/partB_eta.py`
+
+The wrapper function is:
+
+`run_eta_residual_analysis(bundle)`
+
+The function accepts the existing final
+evaluation bundle without requiring a
+hardcoded backup path.
+
+#### Initial Residual Analysis Checks
+
+| Check | Result |
+|---|---|
+| Cache and FINAL record integrity | PASS |
+| Overall metrics match FINAL record | PASS |
+| City and distance segment coverage | PASS |
+| Residual mathematical consistency | PASS |
+| Original predictions unchanged | PASS |
+| Experiment log unchanged | PASS |
+
+Total: 6/6 checks passed.
+
+#### Independent Residual Verification
+
+Independent NumPy calculations and Boolean
+segment masks were used to verify the
+original analysis.
+
+| Check | Result |
+|---|---|
+| Original test data alignment | PASS |
+| Overall residual statistics | PASS |
+| All five city statistics | PASS |
+| Distance boundaries and coverage | PASS |
+| All four distance statistics | PASS |
+| Missing-distance isolation | PASS |
+| Business findings agreement | PASS |
+| Experiment log unchanged | PASS |
+
+Total: 8/8 independent checks passed.
+
+The reusable execution wrapper was also
+successfully executed and reproduced the
+verified overall, city-wise and distance-wise
+statistics.
+
+Dataset version integrity and prediction
+alignment checks passed.
+
+No model retraining was performed.
+
+No new test predictions were generated.
+
+All 66 experiment records, including exactly
+one FINAL record, remain unchanged.
+
+### Reproduction
+
+The residual analysis function operates on
+the final evaluation bundle produced by
+Task 6.
+
+During development, the existing trusted
+local evaluation cache was used to preserve
+the exact final test predictions.
+
+The cache is not a submission artefact.
+
+The complete cache-independent reproduction
+workflow remains subject to final Stage 1
+verification.
+
+Verification date: 9 December 2026.
+
+
+## Task 8: Final Model Artefact
+
+### Objective
+
+The objective is to preserve the selected final ETA
+pipeline as a reusable model artefact that can be
+loaded for future predictions without retraining.
+
+### Selected Model
+
+The final model is the Lasso regression pipeline
+selected during Task 6 using the minimum mean
+cross-validation RMSE criterion.
+
+| Parameter | Value |
+|---|---|
+| Selected experiment | ETA_LASSO_05 |
+| Final experiment record | FINAL |
+| Model | Lasso |
+| Alpha | 0.01 |
+| Training orders | 9568 |
+| Processed features | 30 |
+| Exactly zero coefficients | 11 |
+| Non-zero coefficients | 19 |
+| Random seed | 42 |
+
+The pipeline was refitted on the complete original
+training dataset before its final test evaluation.
+
+The exact fitted pipeline from that evaluation
+was reused for serialization.
+
+No additional model selection, hyperparameter
+tuning or model retraining was performed.
+
+### Saved Pipeline Structure
+
+The saved pipeline contains three sequential steps.
+
+| Step | Component | Purpose |
+|---|---|---|
+| features | FunctionTransformer | Apply reusable feature engineering |
+| preprocessor | ColumnTransformer | Apply fitted imputation, scaling and encoding |
+| model | Lasso | Predict delivery time in minutes |
+
+The first step uses build_features(df, freq_counts)
+with the training restaurant frequency dictionary
+stored in the FunctionTransformer keyword arguments.
+
+The preprocessing statistics are learned from
+training data only.
+
+The linear-family preprocessing uses drop-first
+one-hot encoding.
+
+The saved artefact contains the fitted pipeline
+rather than the complete temporary evaluation bundle.
+
+### Model Serialization
+
+The final fitted pipeline was saved using
+joblib.dump with compression level 3.
+
+| Artefact property | Actual value |
+|---|---|
+| File path | models/eta_pipeline.joblib |
+| Serialization library | joblib |
+| Joblib version | 1.6.0 |
+| Compression level | 3 |
+| File size in bytes | 3414 |
+| File size in decimal KB | 3.414 |
+| File size in decimal MB | 0.003414 |
+| Maximum permitted size | 25 MB |
+| Size requirement | PASS |
+
+The artefact uses approximately 0.013656 percent
+of the permitted file size.
+
+The compact size is consistent with the selected
+regularised linear model, which stores fitted
+coefficients and preprocessing information rather
+than the complete training dataset.
+
+### SHA-256 Integrity Verification
+
+The SHA-256 checksum of the saved artefact is:
+
+`c90620421f76cbd8d0375f69e11d93db8b304fc04edf0931b94a1b16e8d995d7`
+
+The checksum was calculated using hashlib.sha256
+over the actual model file bytes.
+
+An independent checksum calculation using
+PowerShell Get-FileHash with SHA256 produced
+the same value.
+
+Uppercase and lowercase hexadecimal
+representations refer to the same checksum.
+
+The checksum can be used to verify that the
+model file matches this recorded artefact.
+
+A matching checksum verifies file integrity
+relative to the expected checksum; it does not
+by itself establish that the file is trustworthy.
+
+### Model Reload Verification
+
+The saved pipeline was reloaded using joblib.load.
+
+The reloaded object was verified to be a fitted
+scikit-learn Pipeline containing all three
+required processing and prediction steps.
+
+The first five original rows of data/test.csv
+were selected for prediction verification.
+
+The delivery_time_min target column was excluded
+from the prediction inputs.
+
+Predictions were generated using both the
+original fitted pipeline and the reloaded pipeline.
+
+The reloaded predictions were also compared with
+the corresponding predictions preserved from
+the original Task 6 final evaluation.
+
+### Five-Prediction Comparison
+
+All prediction values are in minutes.
+
+| Order ID | Original prediction | Reloaded prediction | Absolute difference |
+|---|---:|---:|---:|
+| 100376 | 50.158452527 | 50.158452527 | 0.000000000 |
+| 105045 | 59.072642827 | 59.072642827 | 0.000000000 |
+| 105272 | 57.556577697 | 57.556577697 | 0.000000000 |
+| 104708 | 37.420849794 | 37.420849794 | 0.000000000 |
+| 101619 | 58.148111274 | 58.148111274 | 0.000000000 |
+
+| Reload verification metric | Actual result |
+|---|---:|
+| Test rows verified | 5 |
+| Matching predictions | 5 |
+| Maximum absolute prediction difference | 0.0 |
+| Absolute numerical tolerance | 0.000000001 |
+| Original B6 prediction agreement | PASS |
+| Five-row reload verification | PASS |
+
+All five reloaded predictions exactly match
+the original fitted pipeline predictions.
+
+They also agree with the original Task 6
+cached predictions within the specified tolerance.
+
+This verifies that the model's prediction
+behaviour was preserved during serialization
+and reloading for the five tested orders.
+
+The five-row check is a serialization and
+inference verification, not a new model
+selection or full test performance evaluation.
+
+### Technical Verification
+
+#### Pipeline Readiness
+
+| Check | Result |
+|---|---|
+| Local evaluation cache | PASS |
+| FINAL experiment agreement | PASS |
+| Dataset integrity | PASS |
+| Pipeline structure | PASS |
+| Fitted Lasso model | PASS |
+| Training frequency counts | PASS |
+| Five test inputs ready | PASS |
+| Artefact destination and log protection | PASS |
+
+Total: 8/8 readiness checks passed.
+
+#### Model Serialization
+
+| Check | Result |
+|---|---|
+| FINAL experiment integrity | PASS |
+| Dataset integrity | PASS |
+| Final fitted pipeline integrity | PASS |
+| Pipeline serialization | PASS |
+| Artefact size limit | PASS |
+| SHA-256 calculation | PASS |
+| Experiment log unchanged | PASS |
+
+Total: 7/7 serialization checks passed.
+
+#### Independent Artefact Verification
+
+| Check | Result |
+|---|---|
+| Artefact file and size | PASS |
+| Artefact SHA-256 | PASS |
+| Reloaded fitted pipeline | PASS |
+| FINAL model configuration | PASS |
+| Dataset integrity | PASS |
+| Five original test inputs | PASS |
+| Original and reloaded predictions | PASS |
+| Original B6 prediction agreement | PASS |
+| Model and experiment log unchanged | PASS |
+
+Total: 9/9 independent artefact checks passed.
+
+### Security Considerations
+
+A model file must never be loaded from an
+untrusted source.
+
+Joblib uses pickle-based serialization, which
+can execute arbitrary code during deserialization.
+
+Only trusted model artefacts with verified
+provenance should be loaded.
+
+The expected SHA-256 checksum should be
+verified before loading the model.
+
+Compatible Python and package versions should
+also be maintained to avoid serialization
+compatibility issues.
+
+### Serving Dependencies
+
+The saved pipeline uses the reusable feature
+engineering implementation in src/features.py.
+
+The current feature engineering implementation
+also reads data/restaurants.csv to obtain
+restaurant information.
+
+Therefore, the model artefact, feature code,
+required restaurant reference dataset and
+compatible software dependencies must be
+available for inference.
+
+The pipeline should be executed from the
+repository root under the configured environment.
+
+These dependencies will also be relevant
+when integrating the ETA model into the
+serving API.
+
+### Reproduction
+
+The reusable model saving function is:
+
+save_eta_pipeline(bundle)
+
+It is defined in scripts/partB_eta.py.
+
+During development, the trusted evaluation
+bundle from Task 6 was used to save the exact
+previously evaluated fitted pipeline.
+
+The temporary evaluation cache is not a
+submission artefact.
+
+Loading and predicting with the official saved
+pipeline does not require that temporary cache.
+
+Fresh-clone reproduction and dependency
+verification remain part of the final
+Stage 1 acceptance checks.
+
+### Final Artefact Status
+
+The final ETA pipeline has been successfully
+saved, reloaded and used to predict five
+original test orders.
+
+The actual file size is below 25 MB and its
+SHA-256 checksum has been independently verified.
+
+All 66 experiment records, including exactly
+one FINAL record, remain unchanged.
+
+No model retraining or repeated full test
+evaluation was performed.
+
+Verification date: 9 December 2026.
+
+---
+
+## Stage 1 Final Acceptance and Reproduction
+
+Verification date: 9 December 2026 (IST).
+
+### Current status and historical results
+
+Tasks 1–8 are verified complete locally. The earlier dated task
+sections preserve the actual development sequence. Statements in those
+sections about pending model searches, final selection, refit, FINAL
+logging, artefact creation or local cache-independent reproduction
+refer to those earlier checkpoints and are superseded by this summary.
+API integration and final submission verification are still pending.
+
+The final model was selected by minimum mean five-fold CV RMSE, not by
+test performance. The selected Lasso configuration (ETA_LASSO_05,
+alpha=0.01) was refitted on all 9568 training orders. The experiment log
+contains 65 development configurations and exactly one FINAL record.
+The held-out test set contains 2392 orders; development rows have no
+test metrics.
+
+| Metric | Verified result |
+|---|---:|
+| Baseline test RMSE (minutes) | 14.749624 |
+| Required RMSE reduction (%) | 30 |
+| Maximum target RMSE (minutes) | 10.324737 |
+| Final test RMSE (minutes) | 5.581987 |
+| Final test MAE (minutes) | 4.150628 |
+| Final test R-squared | 0.856765 |
+| Actual RMSE reduction (%) | 62.155055 |
+| Missing-distance test orders | 91 |
+| Artefact size (bytes) | 3414 |
+
+The required improvement is met. The observed performance is on
+synthetic data; it is not a claim of real-world predictive performance.
+
+### Official Stage 1 acceptance review
+
+| Criterion | Evidence | Local result |
+|---|---|---|
+| Baseline, target and FINAL result | Tasks 1 and 6; one FINAL row | PASS |
+| Training-only preprocessing and full-rank linear design | Task 2; rank 31 including intercept, 31 columns | PASS |
+| Leakage register and availability decisions | Task 2; prep_time_min and rider_load decisions | PASS |
+| Experiment log and early stopping protocol | Tasks 3–6; 66 records, test metrics only in FINAL; no early stopping in CV | PASS |
+| Saved feature step, shared validation split and data version | Tasks 2, 5, 6 and 8; 80/20 seed 42; train SHA-256 | PASS |
+| Required numeric model and segment tables | Tasks 3–5 and 7 | PASS |
+| Model path, size, checksum and five-row inference | Task 8 | PASS |
+
+### Verification in the existing environment
+
+The following commands were successfully executed from the repository
+root with the existing virtual environment active.
+
+```powershell
+python -m py_compile scripts/partB_eta.py src/eta_tuning.py src/eta_residuals.py src/features.py
+python -m tests.partB_feature_checks
+python -m tests.partB_preprocessing_checks
+python -m tests.partA_assertion_checks
+python -m pip check
+python -m tests.partB_eta_reproduction_checks
+```
+
+| Check | Actual result |
+|---|---|
+| Source compilation | PASS |
+| Feature engineering | 10/10 PASS |
+| Preprocessing | 8/8 PASS |
+| Part A validation | 12/12 PASS |
+| Installed dependency compatibility | No broken requirements found |
+| Cache-independent reproduction | 7/7 PASS |
+
+The restored B7 wrapper and preserved B8 saving function were verified
+before the acceptance checks. The existing model and experiment log
+were not changed during the recovery.
+
+### Cache-independent reproduction
+
+Run from the repository root in a compatible environment:
+
+```powershell
+python -m tests.partB_eta_reproduction_checks
+```
+
+The script uses the trusted existing `models/eta_pipeline.joblib`,
+`data/train.csv`, `data/test.csv`, `data/restaurants.csv`, feature and
+residual source modules, the experiment log and the report. It does not
+require the development evaluation cache or any external backup path.
+Only load trusted joblib files after checking provenance and checksum.
+
+| Reproduction check | Actual result |
+|---|---|
+| Trusted project artefact size and checksum | PASS |
+| Dataset and FINAL log integrity | PASS |
+| Saved fitted pipeline reload | PASS |
+| Five documented test predictions | PASS |
+| Existing FINAL metrics and baseline target | PASS |
+| Existing B7 residual and segment results | PASS |
+| Model, report, datasets and experiment log unchanged | PASS |
+
+This audit reproduced the frozen model's predictions and existing test
+metrics; it did not train, tune or select another model and did not
+write another FINAL row. Earlier statements about not repeating full
+test evaluation describe the earlier task-specific work, not this
+subsequent read-only reproduction audit.
+
+### Verified environment snapshot
+
+Development environment: Windows, Python 3.12.10. The installed versions
+reported by pip freeze on 9 December 2026 were:
+
+| Package | Version |
+|---|---|
+| cloudpickle | 3.1.3 |
+| joblib | 1.6.0 |
+| narwhals | 2.30.0 |
+| numpy | 2.5.5 |
+| pandas | 3.1.2 |
+| python-dateutil | 4.0.0 |
+| scikit-learn | 1.9.1 |
+| scipy | 1.18.1 |
+| threadpoolctl | 3.8.0 |
+| tzdata | 2026.6 |
+| xgboost | 3.4.1 |
+
+This snapshot documents the working environment, not a completed
+fresh-environment installation or final project dependency manifest.
+The complete project dependency file and fresh-clone verification
+remain to be completed before submission. Stage 1 publication and
+post-publication verification are also pending at this checkpoint.

@@ -1580,6 +1580,1156 @@ def run_xgboost_regression():
     print("\nXGBoost checks: PASS")
     print("XGBoost evaluation completed successfully.")
 
+def run_xgboost_randomized_search():
+    """Run B6 search and record all sampled configurations."""
+
+    from src.eta_tuning import (
+        search_eta_xgboost,
+        XGB_SEARCH_ITERATIONS,
+    )
+
+    print("=== B6: Randomized Search Integration ===")
+
+    # 1. Protect the existing experiment records.
+    original_bytes = EXPERIMENT_LOG_PATH.read_bytes()
+
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+
+        assert reader.fieldnames == EXPERIMENT_COLUMNS
+
+        previous_rows = list(reader)
+
+    assert len(previous_rows) == 45
+
+    previous_ids = {
+        row["run_id"] for row in previous_rows
+    }
+
+    assert len(previous_ids) == 45
+    assert "FINAL" not in previous_ids
+
+    test_columns = [
+        "test_rmse",
+        "test_mae",
+        "test_r2",
+    ]
+
+    assert all(
+        row[column] == ""
+        for row in previous_rows
+        for column in test_columns
+    )
+
+    version = get_training_data_version()
+
+    assert all(
+        row["data_version"] == version
+        for row in previous_rows
+    )
+
+    print("Existing experiment integrity: PASS")
+
+    # 2. Load only the original training dataset.
+    train = pd.read_csv(TRAIN_PATH)
+
+    fit_data, val_data = make_eta_validation_split(
+        train
+    )
+
+    assert len(train) == 9568
+    assert len(fit_data) == 7654
+    assert len(val_data) == 1914
+
+    # 3. Run the reusable tuning module.
+    results = search_eta_xgboost(
+        train=train,
+        fit_data=fit_data,
+        val_data=val_data,
+        target=TARGET,
+        random_state=RANDOM_STATE,
+    )
+
+    assert len(results) == XGB_SEARCH_ITERATIONS
+
+    new_ids = {
+        row["run_id"] for row in results
+    }
+
+    expected_ids = {
+        f"ETA_XGB_RS_{i:02d}"
+        for i in range(
+            1, XGB_SEARCH_ITERATIONS + 1
+        )
+    }
+
+    assert new_ids == expected_ids
+    assert previous_ids.isdisjoint(new_ids)
+
+    assert all(
+        row["model"] == "XGBRegressor"
+        for row in results
+    )
+
+    assert all(
+        row["params"].get(
+            "early_stopping_rounds"
+        ) is None
+        for row in results
+    )
+
+    # Verify that the search changed neither
+    # the training dataset nor the experiment log.
+    assert get_training_data_version() == version
+
+    assert (
+        EXPERIMENT_LOG_PATH.read_bytes()
+        == original_bytes
+    )
+
+    print("Pre-logging integrity: PASS")
+
+    # 4. Record all 20 actual search results.
+    print("\n=== Recording Search Experiments ===")
+
+    for result in results:
+        record_eta_experiment(**result)
+
+    # 5. Read back the updated experiment log.
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+
+        assert reader.fieldnames == EXPERIMENT_COLUMNS
+
+        updated_rows = list(reader)
+
+    assert len(updated_rows) == 65
+
+    updated_ids = {
+        row["run_id"] for row in updated_rows
+    }
+
+    assert len(updated_ids) == 65
+
+    assert updated_ids == (
+        previous_ids | new_ids
+    )
+
+    # Exact field-by-field comparison of old records.
+    preserved_rows = [
+        row for row in updated_rows
+        if row["run_id"] in previous_ids
+    ]
+
+    assert preserved_rows == previous_rows
+
+    print("Previous 45 experiments unchanged: PASS")
+
+    assert all(
+        row["data_version"] == version
+        for row in updated_rows
+    )
+
+    assert all(
+        row[column] == ""
+        for row in updated_rows
+        for column in test_columns
+    )
+
+    assert "FINAL" not in updated_ids
+
+    print("Dataset version integrity: PASS")
+    print("Development test metrics empty: PASS")
+
+    # 6. Verify that recorded metrics match
+    # the actual returned search results.
+    rows_by_id = {
+        row["run_id"]: row
+        for row in updated_rows
+    }
+
+    for result in results:
+        saved = rows_by_id[result["run_id"]]
+
+        assert saved["model"] == result["model"]
+
+        assert (
+            json.loads(saved["params_json"])
+            == result["params"]
+        )
+
+        assert saved["notes"] == result["notes"]
+
+        for metric in [
+            "cv_rmse_mean",
+            "cv_rmse_std",
+            "val_rmse",
+        ]:
+            np.testing.assert_allclose(
+                float(saved[metric]),
+                result[metric],
+                rtol=0,
+                atol=1e-12,
+            )
+
+    print("All 20 recorded search results: PASS")
+
+    print("\nPrevious experiments:", len(previous_rows))
+    print("New experiments:", len(results))
+    print("Total experiments:", len(updated_rows))
+
+    print("B6 randomized search integration: PASS")
+    print("No final model selected.")
+    print("No test data loaded.")
+
+
+def refit_selected_eta_model():
+    """Verify and refit the selected ETA configuration."""
+
+    np.random.seed(RANDOM_STATE)
+
+    print("=== B6: Final ETA Model Refit ===")
+
+    # 1. Read verified development experiments.
+    original_log = EXPERIMENT_LOG_PATH.read_bytes()
+
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+
+        assert reader.fieldnames == EXPERIMENT_COLUMNS
+
+        rows = list(reader)
+
+    assert len(rows) == 65
+    assert len({row["run_id"] for row in rows}) == 65
+
+    assert all(
+        row["run_id"] != "FINAL"
+        for row in rows
+    )
+
+    assert all(
+        row[column] == ""
+        for row in rows
+        for column in [
+            "test_rmse", "test_mae", "test_r2"
+        ]
+    )
+
+    version = get_training_data_version()
+
+    assert all(
+        row["data_version"] == version
+        for row in rows
+    )
+
+    # Reproduce the previously verified selection rule.
+    winner = min(
+        rows,
+        key=lambda row: (
+            float(row["cv_rmse_mean"]),
+            float(row["cv_rmse_std"]),
+            row["run_id"],
+        ),
+    )
+
+    assert winner["run_id"] == "ETA_LASSO_05"
+    assert winner["model"] == "Lasso"
+
+    params = json.loads(winner["params_json"])
+
+    assert params == {
+        "alpha": 0.01,
+        "drop_first": True,
+        "fit_intercept": True,
+        "max_iter": 100000,
+        "random_state": 42,
+        "selection": "cyclic",
+        "tol": 1e-6,
+    }
+
+    print("Selected configuration: PASS")
+    print("Selected run ID:", winner["run_id"])
+    print("Model parameters:", params)
+
+    # 2. Load only the original training dataset.
+    train = pd.read_csv(TRAIN_PATH)
+
+    assert len(train) == 9568
+    assert train["order_id"].is_unique
+    assert np.isfinite(train[TARGET]).all()
+
+    counts = (
+        train["restaurant_id"]
+        .value_counts()
+        .to_dict()
+    )
+
+    assert sum(counts.values()) == len(train)
+
+    model_params = params.copy()
+
+    drop_first = model_params.pop("drop_first")
+
+    assert drop_first is True
+
+    pipeline = build_preprocessing_pipeline(
+        counts,
+        drop_first=drop_first,
+    )
+
+    pipeline.steps.append(
+        ("model", Lasso(**model_params))
+    )
+
+    assert list(pipeline.named_steps) == [
+        "features",
+        "preprocessor",
+        "model",
+    ]
+
+    # 3. Reproduce the pre-refit validation score.
+    fit_data, val_data = make_eta_validation_split(
+        train
+    )
+
+    assert len(fit_data) == 7654
+    assert len(val_data) == 1914
+
+    assert set(fit_data["order_id"]).isdisjoint(
+        val_data["order_id"]
+    )
+
+    X_fit = fit_data.drop(columns=[TARGET])
+    y_fit = fit_data[TARGET]
+
+    X_val = val_data.drop(columns=[TARGET])
+    y_val = val_data[TARGET]
+
+    validation_pipeline = clone(pipeline)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter(
+            "error", ConvergenceWarning
+        )
+
+        validation_pipeline.fit(X_fit, y_fit)
+
+    validation_predictions = (
+        validation_pipeline.predict(X_val)
+    )
+
+    assert np.isfinite(
+        validation_predictions
+    ).all()
+
+    reproduced_val_rmse = float(
+        root_mean_squared_error(
+            y_val,
+            validation_predictions,
+        )
+    )
+
+    original_val_rmse = float(winner["val_rmse"])
+
+    np.testing.assert_allclose(
+        reproduced_val_rmse,
+        original_val_rmse,
+        rtol=0,
+        atol=1e-6,
+    )
+
+    print("\n=== Pre-refit Validation Verification ===")
+    print("Fitting rows:", len(fit_data))
+    print("Validation rows:", len(val_data))
+
+    print(
+        f"Logged validation RMSE: "
+        f"{original_val_rmse:.6f}"
+    )
+
+    print(
+        f"Reproduced validation RMSE: "
+        f"{reproduced_val_rmse:.6f}"
+    )
+
+    print("Validation RMSE reproduction: PASS")
+
+    # 4. Refit a fresh pipeline on all training rows.
+    X_train = train.drop(columns=[TARGET])
+    y_train = train[TARGET]
+
+    final_pipeline = clone(pipeline)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter(
+            "error", ConvergenceWarning
+        )
+
+        final_pipeline.fit(X_train, y_train)
+
+    print("\n=== Complete Training Refit ===")
+    print("Full training rows:", len(X_train))
+    print("Model convergence: PASS")
+
+    # 5. Verify the fitted preprocessing and model.
+    X_processed = final_pipeline[:-1].transform(
+        X_train
+    )
+
+    assert X_processed.shape == (9568, 30)
+    assert np.isfinite(X_processed).all()
+
+    rank = np.linalg.matrix_rank(
+        np.column_stack([
+            np.ones(len(X_processed)),
+            X_processed,
+        ])
+    )
+
+    required_rank = X_processed.shape[1] + 1
+
+    assert rank == required_rank
+
+    fitted_model = final_pipeline.named_steps[
+        "model"
+    ]
+
+    assert len(fitted_model.coef_) == 30
+    assert np.isfinite(fitted_model.coef_).all()
+    assert np.isfinite(fitted_model.intercept_)
+
+    assert fitted_model.n_iter_ < (
+        fitted_model.max_iter
+    )
+
+    print("Processed features:", X_processed.shape[1])
+    print("Matrix rank:", rank)
+    print("Required rank:", required_rank)
+    print("Full-rank verification: PASS")
+
+    # Check fitted training frequency counts.
+    stored_counts = (
+        final_pipeline.named_steps["features"]
+        .kw_args["freq_counts"]
+    )
+
+    assert stored_counts == counts
+
+    print("Training frequency counts: PASS")
+
+    # 6. Verify training predictions.
+    predictions = final_pipeline.predict(X_train)
+
+    assert len(predictions) == len(train)
+    assert np.isfinite(predictions).all()
+
+    training_rmse = float(
+        root_mean_squared_error(
+            y_train,
+            predictions,
+        )
+    )
+
+    assert np.isfinite(training_rmse)
+
+    print(f"Training RMSE: {training_rmse:.6f}")
+
+    print(
+        "Zero coefficients:",
+        np.count_nonzero(fitted_model.coef_ == 0),
+    )
+
+    print("Training prediction integrity: PASS")
+
+    # 7. Confirm the original records remain unchanged.
+    assert get_training_data_version() == version
+
+    assert (
+        EXPERIMENT_LOG_PATH.read_bytes()
+        == original_log
+    )
+
+    print("Training dataset integrity: PASS")
+    print("All 65 experiment records unchanged: PASS")
+
+    print("\nFinal full-training refit: PASS")
+    print("No test data loaded.")
+    print("No FINAL row written.")
+    print("No model artifact saved.")
+
+    return final_pipeline, winner
+
+def run_final_eta_evaluation(cache_path):
+    """Evaluate the selected model once and record FINAL."""
+
+    import joblib
+
+    from sklearn.metrics import (
+        mean_absolute_error,
+        r2_score,
+    )
+
+    print("=== B6: Final ETA Test Evaluation ===")
+
+    # 1. Protect existing experiments and prevent
+    # accidental duplicate final evaluations.
+    cache_path = Path(cache_path).resolve()
+
+    assert Path.cwd().resolve() not in cache_path.parents
+
+    assert not cache_path.exists(), (
+        "Final evaluation cache already exists. "
+        "Inspect existing evidence before rerunning."
+    )
+
+    cache_path.parent.mkdir(
+        parents=True, exist_ok=True
+    )
+
+    original_bytes = EXPERIMENT_LOG_PATH.read_bytes()
+
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+
+        assert reader.fieldnames == EXPERIMENT_COLUMNS
+        previous_rows = list(reader)
+
+    assert len(previous_rows) == 65
+
+    assert all(
+        row["run_id"] != "FINAL"
+        for row in previous_rows
+    )
+
+    temporary_log = EXPERIMENT_LOG_PATH.with_suffix(
+        ".final.tmp"
+    )
+
+    assert not temporary_log.exists()
+
+    print("Final evaluation guard: PASS")
+
+    # 2. Refit only the previously selected model.
+    final_pipeline, winner = refit_selected_eta_model()
+
+    assert winner["run_id"] == "ETA_LASSO_05"
+    assert winner["model"] == "Lasso"
+
+    version = get_training_data_version()
+
+    assert winner["data_version"] == version
+
+    # 3. Load the original held-out test dataset.
+    test_path = Path("data/test.csv")
+
+    test_hash = hashlib.sha256(
+        test_path.read_bytes()
+    ).hexdigest()
+
+    test = pd.read_csv(test_path)
+
+    train_reference = pd.read_csv(
+        TRAIN_PATH,
+        usecols=["order_id", TARGET],
+    )
+
+    assert len(test) == 2392
+    assert test["order_id"].is_unique
+    assert np.isfinite(test[TARGET]).all()
+
+    assert set(test["order_id"]).isdisjoint(
+        train_reference["order_id"]
+    )
+
+    X_test = test.drop(columns=[TARGET])
+    y_test = test[TARGET].to_numpy(dtype=float)
+
+    print("\n=== Held-out Test Dataset ===")
+    print("Test orders:", len(test))
+    print("Train-test overlap: 0")
+    print("Test dataset integrity: PASS")
+
+    # 4. Reproduce the original reporting-only baseline.
+    baseline_mean = float(
+        train_reference[TARGET].mean()
+    )
+
+    baseline_rmse = float(
+        np.sqrt(
+            np.mean((y_test - baseline_mean) ** 2)
+        )
+    )
+
+    np.testing.assert_allclose(
+        baseline_rmse,
+        14.749624,
+        rtol=0,
+        atol=1e-6,
+    )
+
+    target_rmse = baseline_rmse * 0.70
+
+    # 5. Generate the selected model's final predictions.
+    predictions = final_pipeline.predict(X_test)
+
+    assert len(predictions) == 2392
+    assert np.isfinite(predictions).all()
+
+    test_rmse = float(
+        root_mean_squared_error(
+            y_test, predictions
+        )
+    )
+
+    test_mae = float(
+        mean_absolute_error(
+            y_test, predictions
+        )
+    )
+
+    test_r2 = float(
+        r2_score(y_test, predictions)
+    )
+
+    residuals = y_test - predictions
+
+    # Independently verify all three metrics.
+    manual_rmse = float(
+        np.sqrt(np.mean(residuals ** 2))
+    )
+
+    manual_mae = float(
+        np.mean(np.abs(residuals))
+    )
+
+    manual_r2 = float(
+        1 - np.sum(residuals ** 2)
+        / np.sum((y_test - y_test.mean()) ** 2)
+    )
+
+    np.testing.assert_allclose(
+        [test_rmse, test_mae, test_r2],
+        [manual_rmse, manual_mae, manual_r2],
+        rtol=0,
+        atol=1e-9,
+    )
+
+    assert np.isfinite(
+        [test_rmse, test_mae, test_r2]
+    ).all()
+
+    print("Independent metric verification: PASS")
+
+    # 6. Compare with the predefined business target.
+    improvement_pct = (
+        1 - test_rmse / baseline_rmse
+    ) * 100
+
+    target_met = improvement_pct >= 30.0
+
+    # 7. Prepare exactly one FINAL experiment row.
+    final_row = winner.copy()
+
+    final_row.update({
+        "run_id": "FINAL",
+        "test_rmse": repr(test_rmse),
+        "test_mae": repr(test_mae),
+        "test_r2": repr(test_r2),
+        "notes": (
+            "Selected ETA_LASSO_05 by minimum "
+            "mean CV RMSE among 65 development runs; "
+            "pre-refit validation RMSE preserved; "
+            "refitted on all 9568 training orders; "
+            "final evaluation on 2392 test orders; "
+            "test data not used for model selection"
+        ),
+    })
+
+    assert final_row["val_rmse"] == winner["val_rmse"]
+
+    # 8. Preserve predictions and the exact fitted model
+    # for subsequent residual and artifact verification.
+    prediction_table = test[
+        ["order_id", "city", "distance_km"]
+    ].copy()
+
+    prediction_table["actual"] = y_test
+    prediction_table["predicted"] = predictions
+
+    bundle = {
+        "selected_run": winner,
+        "final_row": final_row,
+        "pipeline": final_pipeline,
+        "predictions": prediction_table,
+        "five_test_inputs": X_test.iloc[:5].copy(),
+        "train_sha256": version,
+        "test_sha256": test_hash,
+        "baseline_rmse": baseline_rmse,
+        "target_rmse": target_rmse,
+        "improvement_pct": improvement_pct,
+        "target_met": target_met,
+    }
+
+    assert get_training_data_version() == version
+
+    assert hashlib.sha256(
+        test_path.read_bytes()
+    ).hexdigest() == test_hash
+
+    assert (
+        EXPERIMENT_LOG_PATH.read_bytes()
+        == original_bytes
+    )
+
+    joblib.dump(
+        bundle,
+        cache_path,
+        compress=3,
+    )
+
+    assert cache_path.is_file()
+    assert cache_path.stat().st_size > 0
+
+    print("Local evaluation cache saved:", cache_path)
+
+    # 9. Write the updated log using a temporary file.
+    # The original log is replaced only after validation.
+    with temporary_log.open(
+        "x", newline="", encoding="utf-8"
+    ) as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=EXPERIMENT_COLUMNS,
+        )
+
+        writer.writeheader()
+        writer.writerows(previous_rows)
+        writer.writerow(final_row)
+
+    with temporary_log.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        updated_rows = list(csv.DictReader(file))
+
+    assert len(updated_rows) == 66
+    assert updated_rows[:-1] == previous_rows
+    assert updated_rows[-1] == final_row
+
+    assert sum(
+        row["run_id"] == "FINAL"
+        for row in updated_rows
+    ) == 1
+
+    temporary_log.replace(EXPERIMENT_LOG_PATH)
+
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        saved_rows = list(csv.DictReader(file))
+
+    assert saved_rows == updated_rows
+
+    print("Previous 65 experiments unchanged: PASS")
+    print("Exactly one FINAL row: PASS")
+    print("Pre-refit validation RMSE preserved: PASS")
+    print("Final experiment CSV readback: PASS")
+
+    # 10. Report actual final performance.
+    print("\n=== FINAL ETA PERFORMANCE ===")
+    print("Selected model: Lasso")
+    print("Selected run: ETA_LASSO_05")
+
+    print(f"Baseline test RMSE: {baseline_rmse:.6f}")
+    print(f"Maximum target RMSE: {target_rmse:.6f}")
+    print(f"Final test RMSE: {test_rmse:.6f}")
+    print(f"Final test MAE: {test_mae:.6f}")
+    print(f"Final test R2: {test_r2:.6f}")
+
+    print(
+        f"RMSE improvement: "
+        f"{improvement_pct:.6f}%"
+    )
+
+    print("30 percent improvement target met:", target_met)
+
+    print("Total experiment records:", len(saved_rows))
+    print("Test dataset SHA-256:", test_hash)
+
+    print("\nFinal ETA evaluation: PASS")
+    print("Official model artifact pending under B8.")
+
+    return bundle
+
+
+def run_eta_residual_analysis(bundle):
+    """Analyze the verified final ETA predictions."""
+
+    from src.eta_residuals import analyze_eta_residuals
+
+    print("=== B7: Residual and Segment Analysis ===")
+
+    # 1. Read the existing experiment records.
+    original_log = EXPERIMENT_LOG_PATH.read_bytes()
+
+    with EXPERIMENT_LOG_PATH.open(
+        "r", newline="", encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+
+        assert reader.fieldnames == EXPERIMENT_COLUMNS
+
+        rows = list(reader)
+
+    assert len(rows) == 66
+    assert len({r["run_id"] for r in rows}) == 66
+
+    final_rows = [
+        row for row in rows
+        if row["run_id"] == "FINAL"
+    ]
+
+    assert len(final_rows) == 1
+
+    final = final_rows[0]
+
+    assert final["model"] == "Lasso"
+    assert bundle["final_row"] == final
+
+    print("FINAL experiment integrity: PASS")
+
+    # 2. Verify the original dataset versions.
+    assert (
+        get_training_data_version()
+        == bundle["train_sha256"]
+        == final["data_version"]
+    )
+
+    test_path = Path("data/test.csv")
+
+    test_hash = hashlib.sha256(
+        test_path.read_bytes()
+    ).hexdigest()
+
+    assert test_hash == bundle["test_sha256"]
+
+    print("Dataset version integrity: PASS")
+
+    # 3. Verify cached prediction alignment.
+    predictions = bundle["predictions"]
+
+    assert len(predictions) == 2392
+
+    original_predictions = predictions.copy(
+        deep=True
+    )
+
+    reference = pd.read_csv(
+        test_path,
+        usecols=[
+            "order_id",
+            "city",
+            "distance_km",
+            TARGET,
+        ],
+    )
+
+    alignment_columns = [
+        "order_id",
+        "city",
+        "distance_km",
+    ]
+
+    pd.testing.assert_frame_equal(
+        predictions[alignment_columns]
+        .reset_index(drop=True),
+        reference[alignment_columns]
+        .reset_index(drop=True),
+    )
+
+    np.testing.assert_array_equal(
+        predictions["actual"].to_numpy(),
+        reference[TARGET].to_numpy(),
+    )
+
+    print("Test prediction alignment: PASS")
+
+    # 4. Reuse the residual analysis module.
+    result = analyze_eta_residuals(predictions)
+
+    overall = result["overall"]
+
+    np.testing.assert_allclose(
+        [overall["rmse"], overall["mae"]],
+        [
+            float(final["test_rmse"]),
+            float(final["test_mae"]),
+        ],
+        rtol=0,
+        atol=1e-9,
+    )
+
+    print("FINAL metric agreement: PASS")
+
+    # 5. Display the overall results.
+    print("\n=== Overall Residual Statistics ===")
+
+    for key, value in overall.items():
+        if key == "orders":
+            print(f"{key}: {value}")
+        else:
+            print(f"{key}: {value:.6f}")
+
+    # 6. Display the city and distance results.
+    city_table = result["city_table"]
+    distance_table = result["distance_table"]
+
+    print("\n=== Error Analysis by City ===")
+
+    print(
+        city_table.to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6f}",
+        )
+    )
+
+    print("\n=== Error Analysis by Distance ===")
+
+    print(
+        distance_table.to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6f}",
+        )
+    )
+
+    # 7. Identify business findings.
+    worst_city = city_table.loc[
+        city_table["rmse"].idxmax(), "city"
+    ]
+
+    worst_distance = distance_table.loc[
+        distance_table["rmse"].idxmax(),
+        "distance_segment",
+    ]
+
+    spread = distance_table.set_index(
+        "distance_segment"
+    )["residual_std"]
+
+    widening = bool(
+        spread["short"]
+        < spread["medium"]
+        < spread["long"]
+    )
+
+    missing_count = result[
+        "missing_distance_count"
+    ]
+
+    print("\n=== Business Findings ===")
+
+    print("Worst city by RMSE:", worst_city)
+
+    print(
+        "Worst distance segment by RMSE:",
+        worst_distance,
+    )
+
+    print(
+        "Error spread increases with distance:",
+        widening,
+    )
+
+    print("Missing-distance orders:", missing_count)
+
+    print(
+        "Missing-distance percentage:",
+        f"{100 * missing_count / len(predictions):.6f}%",
+    )
+
+    # 8. Confirm that existing evidence is unchanged.
+    pd.testing.assert_frame_equal(
+        predictions,
+        original_predictions,
+    )
+
+    assert (
+        EXPERIMENT_LOG_PATH.read_bytes()
+        == original_log
+    )
+
+    print("\nOriginal predictions unchanged: PASS")
+    print("Experiment log unchanged: PASS")
+
+    print("\nB7 reusable execution integration: PASS")
+    print("No model retraining performed.")
+    print("No new test predictions generated.")
+
+    return result
+
+
+def save_eta_pipeline(bundle):
+    """Save the exact final fitted ETA pipeline."""
+
+    import joblib
+
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import FunctionTransformer
+    from sklearn.utils.validation import check_is_fitted
+    from src.features import build_features
+
+    print("=== B8: Save Final ETA Pipeline ===")
+
+    artifact_path = Path("models/eta_pipeline.joblib")
+
+    original_log = EXPERIMENT_LOG_PATH.read_bytes()
+
+    # 1. Verify the FINAL experiment record.
+    with EXPERIMENT_LOG_PATH.open(
+        "r", encoding="utf-8", newline=""
+    ) as file:
+        rows = list(csv.DictReader(file))
+
+    final_rows = [
+        row for row in rows
+        if row["run_id"] == "FINAL"
+    ]
+
+    assert len(rows) == 66
+    assert len(final_rows) == 1
+
+    final = final_rows[0]
+
+    assert final == bundle["final_row"]
+    assert final["model"] == "Lasso"
+
+    assert (
+        bundle["selected_run"]["run_id"]
+        == "ETA_LASSO_05"
+    )
+
+    print("FINAL experiment integrity: PASS")
+
+    # 2. Confirm original dataset versions.
+    assert (
+        get_training_data_version()
+        == bundle["train_sha256"]
+        == final["data_version"]
+    )
+
+    test_hash = hashlib.sha256(
+        Path("data/test.csv").read_bytes()
+    ).hexdigest()
+
+    assert test_hash == bundle["test_sha256"]
+
+    print("Dataset integrity: PASS")
+
+    # 3. Extract the fitted pipeline only.
+    pipeline = bundle["pipeline"]
+
+    assert isinstance(pipeline, Pipeline)
+
+    assert list(pipeline.named_steps) == [
+        "features", "preprocessor", "model"
+    ]
+
+    features = pipeline.named_steps["features"]
+
+    assert isinstance(features, FunctionTransformer)
+    assert features.func is build_features
+
+    model = pipeline.named_steps["model"]
+
+    assert isinstance(model, Lasso)
+    check_is_fitted(model)
+
+    assert model.alpha == 0.01
+    assert len(model.coef_) == 30
+    assert np.isfinite(model.coef_).all()
+
+    print("Final fitted pipeline integrity: PASS")
+
+    # 4. Create the destination directory if needed.
+    artifact_path.parent.mkdir(
+        parents=True, exist_ok=True
+    )
+
+    # Refuse to overwrite an existing artifact.
+    assert not artifact_path.exists(), (
+        "ETA model artifact already exists."
+    )
+
+    # Save the pipeline, not the evaluation bundle.
+    with artifact_path.open("xb") as file:
+        joblib.dump(
+            pipeline,
+            file,
+            compress=3,
+        )
+
+    assert artifact_path.is_file()
+
+    print("Pipeline serialization: PASS")
+
+    # 5. Verify the official file size requirement.
+    size_bytes = artifact_path.stat().st_size
+    size_mb = size_bytes / 1_000_000
+
+    assert 0 < size_bytes < 25_000_000
+
+    print("Artifact size limit: PASS")
+
+    # 6. Calculate the artifact checksum.
+    artifact_hash = hashlib.sha256(
+        artifact_path.read_bytes()
+    ).hexdigest()
+
+    assert len(artifact_hash) == 64
+
+    print("SHA-256 calculation: PASS")
+
+    # 7. Confirm the experiment log is unchanged.
+    assert (
+        EXPERIMENT_LOG_PATH.read_bytes()
+        == original_log
+    )
+
+    print("Experiment log unchanged: PASS")
+
+    print("\n=== Saved ETA Artifact ===")
+    print("Path:", artifact_path.as_posix())
+    print("Model:", type(model).__name__)
+    print("Alpha:", model.alpha)
+    print("Compression level: 3")
+    print("File size in bytes:", size_bytes)
+    print(f"File size in MB: {size_mb:.6f}")
+    print("SHA-256:", artifact_hash)
+
+    print("\nFinal ETA pipeline saved successfully.")
+    print("No model retraining performed.")
+    print("No new test predictions generated.")
+    print("Never load model files from untrusted sources.")
+
+    return {
+        "path": artifact_path.as_posix(),
+        "size_bytes": size_bytes,
+        "size_mb": size_mb,
+        "sha256": artifact_hash,
+    }
+
+
+
+
+
 def main():
     np.random.seed(RANDOM_STATE)
 
