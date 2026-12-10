@@ -41,7 +41,7 @@ Zomato customer data or production systems.
 - Editor: Visual Studio Code
 - Version Control: Git
 - Repository Hosting: GitHub
-- Virtual Environment: venv
+- Virtual Environment: .venv
 - Computing Approach: CPU-based development
 
 ## Repository Structure
@@ -132,18 +132,88 @@ and their record counts matched the official reference.
 The official synthetic data generator uses seed 2026.
 Project scripts will use random seed 42 wherever applicable.
 
-Exact dependencies, execution commands, and verified
-results will be documented as implementation progresses.
+The following commands have been verified in the existing
+Python 3.12.10 project environment. Run them from the
+repository root with the virtual environment activated.
+
+### Verified Reproduction Commands
+
+| Command | Verified result |
+|---|---|
+| `python data/generate_data.py` | Eight synthetic datasets generated |
+| `python -m scripts.partA_clean_and_audit` | 11960 cleaned orders; audit report generated |
+| `python -m tests.partA_assertion_checks` | 12/12 validation tests passed |
+| `python -m tests.partB_feature_checks` | 10/10 feature engineering checks passed |
+| `python -m tests.partB_preprocessing_checks` | 8/8 preprocessing checks passed |
+| `python -m tests.partB_eta_reproduction_checks` | 7/7 saved ETA model reproduction checks passed |
+| `python -m scripts.partB_cancel` | B9 baseline assertions passed |
+| `python -c "from scripts.partB_cancel import run_b10; run_b10()"` | Intentionally leaky ROC-AUC: 0.997911 |
+| `python -m tests.partB_cancel_leakage_checks` | 7/7 leak-free checks passed |
+| `python -c "from scripts.partB_cancel import run_b11; run_b11()"` | Logistic regression assertions passed |
+| `python -c "from scripts.partB_cancel import run_b12; run_b12()"` | Default Logistic Regression selected |
+| `python -c "from scripts.partB_cancel import run_b13; run_b13()"` | Decision tree and Gini assertions passed |
+| `python -c "from scripts.partB_cancel import run_b14; run_b14()"` | Training-selected threshold: 0.10 |
+| `python -c "from scripts.partB_cancel import run_b15_local; run_b15_local()"` | All three local SHAP additivity assertions passed |
+| `python -c "from scripts.partB_cancel import fit_b16_pipeline; fit_b16_pipeline()"` | Final cancellation pipeline fitting passed |
+
+The complete task-specific commands and detailed results
+are recorded in the corresponding reports.
+
+The cancellation artifact creation command is:
+
+`python -c "from scripts.partB_cancel import save_b16_artifact; save_b16_artifact()"`
+
+Run this creation command only when the cancellation
+artifact does not already exist. The saved artifact
+intentionally cannot be overwritten by this function.
+
+Never load serialized model files from untrusted sources.
+
+The full ordered reproduction procedure, final pinned
+dependency manifest and fresh-environment verification
+will be completed before submission.
+
+## Verified Model Results
+
+| Metric | Actual result |
+|---|---:|
+| Cleaned orders | 11960 |
+| Training orders | 9568 |
+| Test orders | 2392 |
+| ETA selected model | Lasso |
+| ETA baseline test RMSE | 14.749624 |
+| ETA final test RMSE | 5.581987 |
+| ETA RMSE reduction | 62.155055% |
+| Cancellation selected model | Default Logistic Regression |
+| Cancellation mean CV PR-AUC | 0.263460702 |
+| Cancellation operational threshold | 0.10 |
+| Cancellation cost per 1000 at threshold 0.50 (INR) | 7261.705686 |
+| Cancellation cost per 1000 at threshold 0.10 (INR) | 5229.933110 |
+| Estimated cancellation cost reduction | 27.979275% |
+
+The results are based on synthetic data and the
+assignment's business-cost assumptions, not measured
+production performance.
+
+Model selection and threshold tuning use training data
+only. The held-out test set is used for reporting.
 
 ## Project Status
 
-The project is currently under development.
+Last updated: 10 December 2026.
 
 - Repository preparation: Completed.
 - Synthetic data generation and verification: Completed.
-- Data cleaning and statistical audit: Pending.
-- Predictive modelling: Pending.
-- Customer intelligence: Pending.
-- Support assistant: Pending.
-- MLOps and Responsible AI: Pending.
-- Final verification: Pending.
+- Part A - Data foundation and statistical audit: Verified.
+- Part B Stage 1 - ETA regression: Verified.
+- Part B Stage 2 - Cancellation risk: Verified locally.
+- Part B Stage 3 - Neural network challenger: Pending.
+- Part C - Customer intelligence: Pending.
+- Part D - Support assistant: Pending.
+- Part E - MLOps and Responsible AI: Pending.
+- Final fresh-clone verification: Pending.
+
+Official implementation tasks verified locally: 24/47.
+
+The project remains under development. No evaluator
+marks are claimed.
