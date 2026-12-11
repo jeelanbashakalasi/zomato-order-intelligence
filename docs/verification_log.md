@@ -331,3 +331,128 @@ Stage 2 GitHub publication remain pending at this
 verification checkpoint.
 
 No evaluator marks are claimed.
+
+---
+
+### Stage 2 publication follow-up
+
+The preceding Stage 2 section records its historical pre-publication
+verification state. Stage 2 was subsequently committed and pushed on
+10 December 2026. Verified published commit:
+`5bc55676d324ef7dcbcd6048b281af0fad8815f3` (main).
+This is the verified base for Stage 3.
+
+---
+
+## Part B - Stage 3: Neural Network Challenger
+
+Verification date: 11 December 2026 (IST).
+
+Scope: B17-B21 consolidated local verification, based on commit
+`5bc5567` plus the Stage 3 working-tree changes. Stage 3 GitHub
+publication is pending at this checkpoint.
+
+Environment: Windows 11, Python 3.12.10, PyTorch 2.15.0+cpu,
+NumPy 2.5.5, existing project virtual environment.
+
+### Official Stage 3 acceptance
+
+| Criterion | Verified evidence | Status |
+|---|---|---|
+| Architecture and parameter counts | 30-64-32-1, BatchNorm before ReLU on both hidden layers, He initialization, formula and PyTorch both 4289 | PASS |
+| Training, evaluation and scheduler | Five ordered steps, no gradients in evaluation, 15 epoch records, LR reductions after epochs 10 and 13, early stopping at 15 | PASS |
+| Best checkpoint and reload | Best epoch 7, fresh model reload, maximum logit difference 0.0 (absolute tolerance 1e-6) | PASS |
+| Test comparison and recommendation | Same 2392 test orders, four metrics, 84-word recommendation covering accuracy, interpretability and cost | PASS |
+
+**Stage 3 consolidated acceptance: 4/4 criteria passed locally.**
+
+### Verified results
+
+| Metric | Actual result |
+|---|---:|
+| Inner training / validation orders | 7654 / 1914 |
+| Inner training negative / positive labels | 7153 / 501 |
+| Positive class weight | 14.27744510978044 |
+| Parameters | 4289 |
+| One-epoch training loss | 1.3281522112102024 |
+| One-epoch validation loss | 1.1985012790501555 |
+| One-epoch validation PR-AUC | 0.1259394545671333 |
+| Best epoch / completed epochs | 7 / 15 |
+| Best validation PR-AUC | 0.2713864280795885 |
+| LR reductions | 2 |
+| Maximum checkpoint reload logit difference | 0.0 |
+| Neural checkpoint size (bytes) | 23797 |
+
+| Model | Threshold | Test PR-AUC | Recall | Precision | Cost per 1000 (INR) |
+|---|---:|---:|---:|---:|---:|
+| Default Logistic Regression | 0.10 | 0.337409437 | 0.605095541 | 0.219399538 | 5229.933110368 |
+| Neural Network | 0.64 | 0.284494128 | 0.560509554 | 0.213075061 | 5499.581939799 |
+
+The neural threshold was selected from 91 validation-only
+cost evaluations; the Stage 2 OOF-selected threshold was retained.
+No test-based tuning was performed. Logistic Regression is the
+recommended serving model; retain the neural challenger.
+
+Artifact: `models/cancel_mlp.pt`
+
+SHA-256: `8faf86a36b5f124b239b9f0ffedf4e4304923c30ef7c430ab1359dcce6e5fbc8`
+
+The regenerated checkpoint matched the original binary digest in
+both check-only and normal CLI execution on the same environment.
+
+### Consolidated reproduction and regression
+
+Commands executed successfully from the repository root:
+
+```powershell
+python -m tests.partB_neural_reproduction_checks
+python -m tests.partA_assertion_checks
+python -m tests.partB_feature_checks
+python -m tests.partB_preprocessing_checks
+python -m tests.partB_eta_reproduction_checks
+python -m tests.partB_cancel_leakage_checks
+python -m pip check
+python -m scripts.partB_neural
+```
+
+The normal CLI command was run in a guarded subprocess with a backup
+of the original neural outputs. All 16 protected files remained
+unchanged. Check-only reproduction protected 13 files. The standalone
+workflow regenerates the complete report, selects the best validation
+checkpoint and threshold and evaluates the fixed test comparison.
+
+| Regression group | Actual result |
+|---|---|
+| Neural snapshot reproduction, all 15 epoch records and frozen artifacts | PASS |
+| Part A validation | 12/12 PASS |
+| Feature engineering | 10/10 PASS |
+| Preprocessing | 8/8 PASS |
+| ETA cache-independent reproduction | 7/7 PASS |
+| Cancellation leakage | 7/7 PASS |
+| Total previous numbered checks | 44/44 PASS |
+| Dependency compatibility | No broken requirements found |
+| Integrated source integrity | PASS |
+| Normal CLI execution and final report/model generation | PASS |
+
+The integrated neural implementation is modular: `src/neural_model.py`,
+`src/neural_reporting.py` and `scripts/partB_neural.py`.
+The permanent test is `tests/partB_neural_reproduction_checks.py`.
+Historical numerical assertions are separate from general training
+and report generation.
+
+### Verification limitations
+
+The required fitted preprocessing was reused without refitting.
+The inner validation rows indirectly contributed to the original
+training-set preprocessing fit. The held-out test set was not used
+for model training or threshold tuning. PR-AUC is reported as
+average precision. Neural scores are not assumed calibrated.
+Business costs are simulated, not actual production savings.
+
+The reproduction evidence is from the existing project environment;
+fresh-environment installation and final fresh-clone verification
+remain pending. Runtime may vary. Only load trusted serialized
+artifacts after checking provenance and checksum.
+
+Final detailed report: `reports/partB_neural_challenger.md`.
+No evaluator marks are claimed.

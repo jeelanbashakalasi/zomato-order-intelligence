@@ -43,6 +43,7 @@ Zomato customer data or production systems.
 - Repository Hosting: GitHub
 - Virtual Environment: .venv
 - Computing Approach: CPU-based development
+- Neural challenger: PyTorch 2.15.0+cpu
 
 ## Repository Structure
 
@@ -155,6 +156,8 @@ repository root with the virtual environment activated.
 | `python -c "from scripts.partB_cancel import run_b14; run_b14()"` | Training-selected threshold: 0.10 |
 | `python -c "from scripts.partB_cancel import run_b15_local; run_b15_local()"` | All three local SHAP additivity assertions passed |
 | `python -c "from scripts.partB_cancel import fit_b16_pipeline; fit_b16_pipeline()"` | Final cancellation pipeline fitting passed |
+| `python -m scripts.partB_neural` | Complete B17-B21 reproduction and local report/model generation passed |
+| `python -m tests.partB_neural_reproduction_checks` | Frozen neural snapshot regression passed |
 
 The complete task-specific commands and detailed results
 are recorded in the corresponding reports.
@@ -166,6 +169,36 @@ The cancellation artifact creation command is:
 Run this creation command only when the cancellation
 artifact does not already exist. The saved artifact
 intentionally cannot be overwritten by this function.
+
+### Stage 3 - Neural Network Challenger
+
+Run after Part A and Stage 2 have produced the original split,
+`models/cancel_pipeline.joblib` and `models/cancel_threshold.json`.
+Use the verified CPU PyTorch environment. From the repository root:
+
+```powershell
+python -m scripts.partB_neural
+python -m tests.partB_neural_reproduction_checks
+```
+
+The first command regenerates `reports/partB_neural_challenger.md`
+and `models/cancel_mlp.pt` after completing B17-B21 checks.
+It replaces the existing neural outputs; preserve a backup if
+needed. For a non-publishing reproduction use
+`python -m scripts.partB_neural --check-only`. The permanent
+snapshot test exercises the same non-publishing workflow and
+checks historical metrics and protected-file integrity.
+
+The neural implementation uses `src/neural_model.py` and
+`src/neural_reporting.py`. It reuses fitted Stage 2 preprocessing,
+selects the best epoch on the stratified inner validation split
+and selects its cost-based threshold before test evaluation.
+
+By default the workflow checks the verified Stage 2 artifact digest.
+If a trusted Stage 2 pipeline has been legitimately regenerated,
+its independently verified digest can be supplied using
+`--pipeline-sha256`. A checksum alone does not establish provenance.
+The snapshot test is specific to the recorded artifact and results.
 
 Never load serialized model files from untrusted sources.
 
@@ -190,6 +223,25 @@ will be completed before submission.
 | Cancellation cost per 1000 at threshold 0.50 (INR) | 7261.705686 |
 | Cancellation cost per 1000 at threshold 0.10 (INR) | 5229.933110 |
 | Estimated cancellation cost reduction | 27.979275% |
+| Neural challenger trainable parameters | 4289 |
+| Neural best epoch / stopping epoch | 7 / 15 |
+| Neural best validation PR-AUC | 0.271386428 |
+| Neural validation-selected threshold | 0.64 |
+
+### Held-out cancellation model comparison
+
+| Model | Threshold | PR-AUC | Recall | Precision | Cost per 1000 (INR) |
+|---|---:|---:|---:|---:|---:|
+| Default Logistic Regression | 0.10 | 0.337409437 | 0.605095541 | 0.219399538 | 5229.933110368 |
+| Neural Network | 0.64 | 0.284494128 | 0.560509554 | 0.213075061 | 5499.581939799 |
+
+Logistic Regression is recommended for serving because it has
+better test PR-AUC, recall and precision, is easier to interpret
+and has lower estimated operating cost. The neural checkpoint is
+retained as a challenger. See `reports/partB_neural_challenger.md`.
+The mandatory reuse of fitted Stage 2 preprocessing means that
+the inner validation rows indirectly contributed to its original
+fit on the training data; the test rows were excluded from fitting.
 
 The results are based on synthetic data and the
 assignment's business-cost assumptions, not measured
@@ -200,20 +252,20 @@ only. The held-out test set is used for reporting.
 
 ## Project Status
 
-Last updated: 10 December 2026.
+Last updated: 11 December 2026.
 
 - Repository preparation: Completed.
 - Synthetic data generation and verification: Completed.
 - Part A - Data foundation and statistical audit: Verified.
 - Part B Stage 1 - ETA regression: Verified.
-- Part B Stage 2 - Cancellation risk: Verified locally.
-- Part B Stage 3 - Neural network challenger: Pending.
+- Part B Stage 2 - Cancellation risk: Verified and published (`5bc5567`).
+- Part B Stage 3 - Neural network challenger: Verified locally (4/4 acceptance criteria); publication pending.
 - Part C - Customer intelligence: Pending.
 - Part D - Support assistant: Pending.
 - Part E - MLOps and Responsible AI: Pending.
 - Final fresh-clone verification: Pending.
 
-Official implementation tasks verified locally: 24/47.
+Official implementation tasks verified locally: 29/47.
 
 The project remains under development. No evaluator
 marks are claimed.
