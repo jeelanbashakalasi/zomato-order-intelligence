@@ -456,3 +456,164 @@ artifacts after checking provenance and checksum.
 
 Final detailed report: `reports/partB_neural_challenger.md`.
 No evaluator marks are claimed.
+
+---
+
+### Stage 3 publication follow-up
+
+The preceding Stage 3 section records the historical pre-publication state.
+Stage 3 was committed and pushed on 11 December 2026. The verified published
+commit on main is `1209c0da306841bec6c1f903d66971dc6052ddbd`.
+Local main, origin/main and the live remote matched at that verification;
+logged-out public access was confirmed.
+
+---
+
+## Part C - Customer Intelligence
+
+Verification date: 12 December 2026 (IST). Base commit: `1209c0d`.
+Environment: Windows 11, Python 3.12.10, existing project virtual environment.
+Scope: C1-C5 technical implementation, corrected report and local group acceptance.
+
+### Execution commands
+
+```powershell
+python -m scripts.partC_customer_intelligence
+python -m tests.partC_segmentation_checks
+python -m tests.partC_anomaly_checks
+python -m tests.partC_sensitivity_checks
+python -m tests.partC_recommender_checks
+```
+
+### Actual results and acceptance
+
+| Criterion | Verified evidence | Status |
+|---|---|---|
+| C1 K comparison and selection | K=2-7, WCSS and definition-based Dunn index; K=3, WCSS 900.642647, Dunn 0.334182 | PASS |
+| C2 profiles and PCA | Three named segments (338, 842, 620); all four unscaled means and action in each row; displayed PCA ratio sum 0.9999999999; three PCs for 95% | PASS |
+| C3-C4 anomaly detection and limits | Three truth-scored detectors, three contamination rows; 94-word provisional deployment paragraph with skew and masking evidence | PASS |
+| C5 collaborative filtering | Full panel sparsity 91.794167%; training-only RMSE; positive top-10 rule; separate full refit and three top-five lists | PASS |
+
+**Part C technical acceptance: 4/4 criteria passed locally.**
+
+| Detector | Flagged | True positives | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Z-score | 120 | 120 | 1 | 1 | 1 |
+| IQR | 156 | 120 | 0.7692307692 | 1 | 0.8695652174 |
+| Isolation Forest (0.01) | 120 | 117 | 0.975 | 0.975 | 0.975 |
+
+| Contamination | Flagged | True positives | Precision | Recall | F1 |
+|---:|---:|---:|---:|---:|---:|
+| 0.005 | 60 | 60 | 1 | 0.5 | 0.6666666667 |
+| 0.01 | 120 | 117 | 0.975 | 0.975 | 0.975 |
+| 0.02 | 240 | 120 | 0.5 | 1 | 0.6666666667 |
+
+Part A training order-value skewness is 10.577801. Extreme baskets inflate
+standard deviation by a factor of 6.292500 relative to the unflagged subset;
+no injected anomaly was missed by the Z-score detector in this synthetic dataset.
+
+C5: 19694 ratings, 15755 training and 3939 held out (seed 42). Global-mean
+RMSE 1.175104761817; item-based RMSE 1.005450194171 (14.43739938% lower).
+Independent comparisons covered all 3939 held-out predictions and 224 candidates.
+All 15 final recommendations exclude previously rated restaurants. The report
+explains that user 3's actual mean is 2.666667; 4.0 is a weighted prediction,
+not the user mean as described in the reference example.
+
+### Actual corrected report and regression output excerpts
+
+```text
+C1 workflow completed successfully.
+C2 workflow completed successfully.
+C3 workflow completed successfully.
+C4 workflow completed successfully.
+C5 workflow completed successfully.
+3. C1 and C3-C5 preserved byte-for-byte: PASS
+24. Saved profile table contains all four unscaled means and actions: PASS
+Displayed PCA ratio sum: 0.9999999999
+25. Saved PCA ratios have sufficient precision and sum to one: PASS
+All 25 C1+C2 verification checks passed.
+All 16 C3 anomaly verification checks passed.
+All 15 C4 sensitivity verification checks passed.
+All 15 C5 recommender verification checks passed.
+Automated suites: 4/4
+Numbered regression checks: 71/71
+Acceptance criteria: 4/4
+Other repository files unchanged: 51/51
+External backups unchanged: 10/10
+All 7 consolidated Part C verification checks passed.
+```
+
+Corrected report: `reports/partC_customer_intelligence.md`, 16072 bytes.
+Raw SHA-256: `9459808420f040ea30bfc90110ef636f6a938a7b7d01fcfb532a4e3feaefc3d5`.
+Normalized SHA-256 (LF and trailing-whitespace normalization):
+`fe88c31f2acf95226a6501a8dee52faeb60d7b9b2532e7ad884533194aff7117`.
+Only C2 presentation changed during group correction; C1 and C3-C5 report
+sections are byte-identical to the verified pre-correction report. The original
+clustering, PCA and other algorithms are unchanged. Two new report-table
+checks raise the segmentation suite from 23 to 25 checks.
+
+### Earlier full regression (before C2 presentation correction)
+
+Actual output excerpts from the 12 December full regression:
+
+```text
+Total suites: 10/10
+Counted regression checks: 113
+Comprehensive neural suite: PASS
+Trusted file hashes: 15
+Protected repository files unchanged: 52
+Original backup files unchanged: 8
+All 8 consolidated full project regression checks passed.
+All 113 counted regression checks passed.
+Comprehensive neural reproduction suite passed.
+Dependency compatibility check passed.
+No permanent model, dataset, report or source file changed.
+```
+
+### Limitations
+
+The acceptance is local and technical. The final cross-Part regression after
+C2 correction is recorded separately below when executed. Fresh-environment
+installation, final fresh-clone verification, Parts D and E and student
+own-analysis/code-understanding review (S5) remain pending before submission.
+No evaluator marks or real-world performance are claimed.
+
+### Final cross-Part regression after C2 correction
+
+Executed successfully from the repository root:
+
+```powershell
+python -m tests.partA_assertion_checks
+python -m tests.partB_feature_checks
+python -m tests.partB_preprocessing_checks
+python -m tests.partB_eta_reproduction_checks
+python -m tests.partB_cancel_leakage_checks
+python -m tests.partB_neural_reproduction_checks
+python -m tests.partC_segmentation_checks
+python -m tests.partC_anomaly_checks
+python -m tests.partC_sensitivity_checks
+python -m tests.partC_recommender_checks
+python -m pip check
+```
+
+Actual consolidated verification output:
+
+```text
+tests.partA_assertion_checks: 12/12 PASS
+tests.partB_feature_checks: 10/10 PASS
+tests.partB_preprocessing_checks: 8/8 PASS
+tests.partB_eta_reproduction_checks: 7/7 PASS
+tests.partB_cancel_leakage_checks: 7/7 PASS
+tests.partB_neural_reproduction_checks: Comprehensive reproduction PASS
+tests.partC_segmentation_checks: 25/25 PASS
+tests.partC_anomaly_checks: 16/16 PASS
+tests.partC_sensitivity_checks: 15/15 PASS
+tests.partC_recommender_checks: 15/15 PASS
+
+Total suites: 10/10
+Counted regression checks: 115/115
+Comprehensive neural suite: PASS
+Repository file contents unchanged during testing: 52
+Dependency compatibility: PASS
+No broken requirements found.
+```

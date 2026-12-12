@@ -158,6 +158,11 @@ repository root with the virtual environment activated.
 | `python -c "from scripts.partB_cancel import fit_b16_pipeline; fit_b16_pipeline()"` | Final cancellation pipeline fitting passed |
 | `python -m scripts.partB_neural` | Complete B17-B21 reproduction and local report/model generation passed |
 | `python -m tests.partB_neural_reproduction_checks` | Frozen neural snapshot regression passed |
+| `python -m scripts.partC_customer_intelligence` | Complete C1-C5 report regenerated |
+| `python -m tests.partC_segmentation_checks` | 25/25 segmentation, PCA and report checks passed |
+| `python -m tests.partC_anomaly_checks` | 16/16 anomaly detection checks passed |
+| `python -m tests.partC_sensitivity_checks` | 15/15 sensitivity checks passed |
+| `python -m tests.partC_recommender_checks` | 15/15 recommender checks passed |
 
 The complete task-specific commands and detailed results
 are recorded in the corresponding reports.
@@ -201,6 +206,46 @@ its independently verified digest can be supplied using
 The snapshot test is specific to the recorded artifact and results.
 
 Never load serialized model files from untrusted sources.
+
+### Part C - Customer Intelligence
+
+Run after Part A has produced its cleaned split and imputed training data.
+From the repository root with the existing environment activated:
+
+```powershell
+python -m scripts.partC_customer_intelligence
+python -m tests.partC_segmentation_checks
+python -m tests.partC_anomaly_checks
+python -m tests.partC_sensitivity_checks
+python -m tests.partC_recommender_checks
+```
+
+The first command regenerates `reports/partC_customer_intelligence.md`.
+It uses `data/customers.csv`, `data/train.csv`, `data/test.csv`,
+`data/train_imputed.csv`, `data/anomaly_truth.csv` and `data/interactions.csv`.
+The four test suites verify the saved report and calculations without
+changing source files, datasets or models. Randomized algorithms use seed 42.
+The anomaly truth file is used only for scoring fixed detector predictions.
+The recommender evaluates on a training-only fit, then separately refits on
+all ratings for recommendations; already-rated restaurants are excluded.
+
+| Metric | Actual result |
+|---|---:|
+| Customers / selected K | 1800 / 3 |
+| Selected K WCSS | 900.642647 |
+| Selected K Dunn index | 0.334182 |
+| PCA components for 95% variance | 3 |
+| Variance retained by first two PCs | 93.867879% |
+| Z-score / IQR / Isolation Forest F1 | 1.000 / 0.869565 / 0.975 |
+| Best Isolation Forest contamination | 0.01 |
+| Full rating panel sparsity | 91.794167% |
+| Global-mean / item-based test RMSE | 1.175104761817 / 1.005450194171 |
+| Recommender relative RMSE reduction | 14.43739938% |
+| Part C regression checks | 71/71 PASS |
+| Part C technical acceptance | 4/4 PASS |
+
+These are synthetic-data results, not production performance. Full details,
+including limitations and top-five lists, are in the Part C report.
 
 The full ordered reproduction procedure, final pinned
 dependency manifest and fresh-environment verification
@@ -252,20 +297,22 @@ only. The held-out test set is used for reporting.
 
 ## Project Status
 
-Last updated: 11 December 2026.
+Last updated: 12 December 2026.
 
 - Repository preparation: Completed.
 - Synthetic data generation and verification: Completed.
 - Part A - Data foundation and statistical audit: Verified.
 - Part B Stage 1 - ETA regression: Verified.
 - Part B Stage 2 - Cancellation risk: Verified and published (`5bc5567`).
-- Part B Stage 3 - Neural network challenger: Verified locally (4/4 acceptance criteria); publication pending.
-- Part C - Customer intelligence: Pending.
+- Part B Stage 3 - Neural network challenger: Verified and published (`1209c0d`; 4/4 technical acceptance criteria).
+- Part C - Customer intelligence: Technically verified (5/5 tasks, 4/4 acceptance criteria); group publication is tracked in Git history.
 - Part D - Support assistant: Pending.
 - Part E - MLOps and Responsible AI: Pending.
 - Final fresh-clone verification: Pending.
 
-Official implementation tasks verified locally: 29/47.
+Official implementation tasks verified locally: 34/47.
+Student own-analysis and code-understanding review (S5) remains pending
+before final submission; technical acceptance is not final grading.
 
 The project remains under development. No evaluator
 marks are claimed.
