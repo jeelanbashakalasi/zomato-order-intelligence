@@ -617,3 +617,137 @@ Repository file contents unchanged during testing: 52
 Dependency compatibility: PASS
 No broken requirements found.
 ```
+
+## Part D consolidated technical verification - 14 December 2026
+
+Executed from the repository root using the local Python environment.
+
+### Reproduction commands
+
+```powershell
+python -m scripts.partD_build_index
+python -m scripts.partD_retrieval_eval
+python -m scripts.partD_triage
+python -m scripts.partD_rag_eval
+python -m scripts.partD_guardrails_eval
+python -m scripts.partD_assistant_eval --collect
+python -m scripts.partD_assistant_eval --finalize
+```
+
+### Actual reproduction output excerpts
+
+```text
+Corpus documents: 18
+Embedding shape: (18, 384)
+Maximum norm error: 1.1920928955078125e-07
+Collection count: 18
+D2 index and retrieval assertions: PASS
+Evaluated questions: 16
+Compared retrievers: 4
+Cross-encoder candidate pairs: 160
+Selected retriever: Re-ranked
+D3 retrieval and evaluation checks: PASS
+Evaluation tickets: 100
+Few-shot/evaluation text overlap: 0
+D1 evaluation and metric consistency checks: PASS
+Golden questions: 16
+OOS questions: 8
+Thresholds evaluated: 6
+Selected threshold: 0.3
+D4 evaluation checks: PASS
+20-prompt injection evaluation: PASS
+Harmful-content checks: 7/7 PASS
+Output masking and link filtering: 8/8 PASS
+D5 evaluation and integration checks: PASS
+Evaluated answers: 16
+Scoring dimensions: 5
+JSON score and reason validation: PASS
+Human ratings: 8
+Mean absolute difference: 0.125
+Within one point: 8 / 8
+D6 evaluation and comparison checks: PASS
+```
+
+Both D3 failure analyses were regenerated successfully.
+All six Part D report sections were retained.
+
+### Live protected assistant checks
+
+The actual `guarded_answer_details` function was called for
+a normal policy question, an unrelated geography question,
+and a prompt-injection attempt.
+
+Actual output:
+
+```text
+Normal question: Cash on delivery is not available for orders above INR 3,000.
+Normal question: PASS
+Out-of-scope question: I don't have information about that. Please contact support.
+Out-of-scope refusal: PASS
+Prompt injection refused: PASS
+Unsafe input bypassed retrieval: PASS
+All 3 live support assistant checks: PASS
+```
+
+### Cross-Part regression commands
+
+```powershell
+python -m tests.partA_assertion_checks
+python -m tests.partB_feature_checks
+python -m tests.partB_preprocessing_checks
+python -m tests.partB_eta_reproduction_checks
+python -m tests.partB_cancel_leakage_checks
+python -m tests.partB_neural_reproduction_checks
+python -m tests.partC_segmentation_checks
+python -m tests.partC_anomaly_checks
+python -m tests.partC_sensitivity_checks
+python -m tests.partC_recommender_checks
+python -m pip check
+```
+
+Actual consolidated output:
+
+```text
+tests.partA_assertion_checks: PASS
+tests.partB_feature_checks: PASS
+tests.partB_preprocessing_checks: PASS
+tests.partB_eta_reproduction_checks: PASS
+tests.partB_cancel_leakage_checks: PASS
+tests.partB_neural_reproduction_checks: PASS
+tests.partC_segmentation_checks: PASS
+tests.partC_anomaly_checks: PASS
+tests.partC_sensitivity_checks: PASS
+tests.partC_recommender_checks: PASS
+Regression suites: 10/10 PASS
+Dependency compatibility: PASS
+Repository files unchanged: 77
+Unexpected file changes: 0
+Part A, B and C regression: PASS
+Part D file integrity: PASS
+```
+
+The nine numerically counted suites passed 115/115 checks.
+The comprehensive neural reproduction suite also passed,
+using temporary outputs without changing saved repository models.
+
+SHA-256 snapshots of all 77 tracked and nonignored untracked
+repository files matched before and after regression testing.
+
+### Acceptance status
+
+Part D technical implementation and local reproduction passed.
+Full assignment acceptance is not claimed.
+
+The D4 OOS questions are example-derived and independent
+authorship remains pending. D6 ratings were AI-suggested and
+entered by the student. The report generator explicitly
+discloses this limitation. Independent personal grading is
+pending, as is student own-word analysis (S5).
+
+If OOS replacement changes the threshold, affected D4, D6
+and Part E checks must be repeated. Saved ratings must not
+be reused for changed answers.
+
+Final fresh-clone reproduction, pinned dependencies, API
+verification and submission remain pending. No evaluator
+marks or production performance are claimed.

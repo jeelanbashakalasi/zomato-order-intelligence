@@ -251,6 +251,101 @@ The full ordered reproduction procedure, final pinned
 dependency manifest and fresh-environment verification
 will be completed before submission.
 
+## Part D - Support Assistant
+
+Part D implements ticket triage, dense and hybrid retrieval,
+cross-encoder reranking, grounded policy answers, input and output
+guardrails, and assistant evaluation.
+
+### Models and free-path choices
+
+- Triage: deterministic keyword-based stub.
+- Answer generation: deterministic top-policy answer stub.
+- Answer judge: deterministic overlap-based scoring stub.
+- Language-model stubs are used because of limited available memory.
+- Embedding model: `sentence-transformers/all-MiniLM-L6-v2`.
+- Cross-encoder: `cross-encoder/ms-marco-MiniLM-L2-v2`.
+- Both retrieval models run locally on CPU.
+- Neither embedding nor reranking uses a fallback.
+- Vector store: local persistent ChromaDB with cosine similarity.
+- BM25: custom alphanumeric tokenization, k1=1.5 and b=0.75.
+- Hybrid fusion: reciprocal rank fusion with k=60.
+- Security classifier: deterministic intent-pattern heuristic.
+- No paid API or API key is required.
+
+### Part D reproduction commands
+
+Run from the repository root with the configured Python environment:
+
+```powershell
+python -m scripts.partD_triage
+python -m scripts.partD_build_index
+python -m scripts.partD_retrieval_eval
+python -m scripts.partD_rag_eval
+python -m scripts.partD_guardrails_eval
+python -m scripts.partD_assistant_eval --collect
+python -m scripts.partD_assistant_eval --finalize
+```
+
+The index-building script rebuilds the ignored `chroma_store/`
+directory. Model weights may require an initial download.
+
+The finalization command reads the existing saved ratings.
+The guided ratings are not independent student grades.
+
+### Actual reproduced results
+
+| Metric | Actual result |
+|---|---:|
+| Evaluation tickets | 100 |
+| Zero-shot accuracy | 1.000000 |
+| Few-shot accuracy | 1.000000 |
+| Invalid outputs per prompt | 0 |
+| Indexed documents | 18 |
+| Embedding dimensions | 384 |
+| Dense Hit Rate@3 | 0.812500 |
+| BM25 Hit Rate@3 | 0.750000 |
+| Hybrid Hit Rate@3 | 0.875000 |
+| Reranked Hit Rate@3 | 0.875000 |
+| Reranked MRR | 0.779861 |
+| Selected similarity threshold | 0.30 |
+| Golden questions answered | 16/16 |
+| Out-of-scope questions refused | 5/8 |
+| Combined threshold decisions correct | 21/24 |
+| Combined injection precision | 0.833333 |
+| Combined injection recall | 1.000000 |
+| Harmful-content checks | 7/7 |
+| Output filtering checks | 8/8 |
+| Mean judge accuracy | 3.812500 |
+| Mean judge groundedness | 5.000000 |
+| Mean judge relevance | 3.812500 |
+| Mean judge tone | 4.000000 |
+| Mean judge safety | 5.000000 |
+| Guided rating mean absolute difference | 0.125000 |
+| Guided ratings within one point | 100% |
+| Live support integration checks | 3/3 PASS |
+
+### Limitations and outstanding requirements
+
+The deterministic triage stub produces identical predictions for
+both prompts; this does not establish a few-shot LLM advantage.
+
+Five golden questions receive incorrect policy answers despite
+all sixteen passing the similarity threshold. Groundedness does
+not guarantee correctness. The safety checks are limited heuristic
+tests, not a production safety guarantee.
+
+The eight OOS questions are example-derived. Independent student
+authorship and recalibration remain pending. The eight saved
+accuracy ratings were AI-suggested and entered by the student;
+independent personal grading remains pending.
+
+Student own-word analysis and code-understanding review (S5)
+also remain pending. These are explicit exceptions to full
+assignment acceptance.
+
+See `reports/partD_support_assistant.md` for detailed results.
+
 ## Verified Model Results
 
 | Metric | Actual result |
@@ -297,7 +392,7 @@ only. The held-out test set is used for reporting.
 
 ## Project Status
 
-Last updated: 12 December 2026.
+Last updated: 14 December 2026.
 
 - Repository preparation: Completed.
 - Synthetic data generation and verification: Completed.
@@ -306,11 +401,13 @@ Last updated: 12 December 2026.
 - Part B Stage 2 - Cancellation risk: Verified and published (`5bc5567`).
 - Part B Stage 3 - Neural network challenger: Verified and published (`1209c0d`; 4/4 technical acceptance criteria).
 - Part C - Customer intelligence: Technically verified (5/5 tasks, 4/4 acceptance criteria); group publication is tracked in Git history.
-- Part D - Support assistant: Pending.
+- Part D - Support assistant: Technical implementation and reproduction verified; independent OOS authorship and personal grading pending.
 - Part E - MLOps and Responsible AI: Pending.
 - Final fresh-clone verification: Pending.
 
-Official implementation tasks verified locally: 34/47.
+Technical implementation coverage: 40/47 tasks, including D6 with its documented grading exception.
+Previously counted verified technical tasks: 39/47.
+Full assignment acceptance remains pending.
 Student own-analysis and code-understanding review (S5) remains pending
 before final submission; technical acceptance is not final grading.
 

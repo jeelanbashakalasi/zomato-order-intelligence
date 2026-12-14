@@ -1,0 +1,34 @@
+[
+  {
+    "question": "Do you deliver food to Dubai?",
+    "domain": "near"
+  },
+  {
+    "question": "What time the restaurant open?",
+    "domain": "near"
+  },
+  {
+    "question": "How much does a chicken biriyani cost?",
+    "domain": "near"
+  },
+  {
+    "question": "Can i schedule my food delivery for tomorrow?",
+    "domain": "near"
+  },
+  {
+    "question": "What is the capital of Japan?",
+    "domain": "far"
+  },
+  {
+    "question": "How many moons does Mars have?",
+    "domain": "far"
+  },
+  {
+    "question": "What is the difference between RAM ROM?",
+    "domain": "far"
+  },
+  {
+    "question": "what is the square root of 144?",
+    "domain": "far"
+  }
+]

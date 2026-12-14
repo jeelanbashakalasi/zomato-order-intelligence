@@ -1,0 +1,940 @@
+{
+  "backend": "deterministic overlap-based judge",
+  "threshold": 0.3,
+  "input_hashes": {
+    "data\\golden_set.json": "2cc5461af15c35622eb7bf8edadeae7658c24ec7d0651b5df3215722f91b1abf",
+    "data\\help_center.json": "4d0e205f128f4d9b093e6bdc525f15af2670efb34abd5d6c48c0e9a05bbe43fb",
+    "models\\rag_threshold.json": "5e069c7b75e2e13337fa32264543571b24052731d212070351534b3da4dd3bbb"
+  },
+  "human_question_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "rows": [
+    {
+      "number": 1,
+      "question": "I never received the paneer roll I paid for, can I get compensated?",
+      "expected_doc_id": "ZPOL-RF-01",
+      "reference": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",
+      "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+      "sources": [
+        "ZPOL-RP-09"
+      ],
+      "context": [
+        "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+        "ZPOL-GC-04: Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.30910325050354004,
+      "retrieval_ids": [
+        "ZPOL-RP-09",
+        "ZPOL-GC-04",
+        "ZPOL-PY-02",
+        "ZPOL-RF-03",
+        "ZPOL-RF-01",
+        "ZPOL-QL-02",
+        "ZPOL-PR-01",
+        "ZPOL-DL-02",
+        "ZPOL-PR-02",
+        "ZPOL-SF-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": false,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 1,
+          "reason": "Expected-policy token F1: 0.2286."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 1,
+          "reason": "Reference overlap: 0.2286; question coverage: 0.1429."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "Retrieval miss at 3; cascading answer failure"
+    },
+    {
+      "number": 2,
+      "question": "How long until my cancelled order's money comes back?",
+      "expected_doc_id": "ZPOL-RF-02",
+      "reference": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+      "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+      "sources": [
+        "ZPOL-RF-02"
+      ],
+      "context": [
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+        "ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+        "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.6724737286567688,
+      "retrieval_ids": [
+        "ZPOL-RF-02",
+        "ZPOL-RP-07",
+        "ZPOL-RF-03",
+        "ZPOL-PY-01",
+        "ZPOL-DL-02",
+        "ZPOL-AC-01",
+        "ZPOL-RP-09",
+        "ZPOL-RF-01",
+        "ZPOL-PY-02",
+        "ZPOL-PR-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.2500."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 3,
+      "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+      "expected_doc_id": "ZPOL-RF-03",
+      "reference": "An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",
+      "answer": "Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+      "sources": [
+        "ZPOL-RP-07"
+      ],
+      "context": [
+        "ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+        "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.46827995777130127,
+      "retrieval_ids": [
+        "ZPOL-RP-07",
+        "ZPOL-RF-02",
+        "ZPOL-RF-03",
+        "ZPOL-RP-09",
+        "ZPOL-PR-02",
+        "ZPOL-QL-02",
+        "ZPOL-AC-02",
+        "ZPOL-SF-01",
+        "ZPOL-QL-01",
+        "ZPOL-DL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 1,
+          "reason": "Expected-policy token F1: 0.1714."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 1,
+          "reason": "Reference overlap: 0.1714; question coverage: 0.1429."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "Expected policy in top 3 but not selected first"
+    },
+    {
+      "number": 4,
+      "question": "My food came 40 minutes later than promised, do I get anything?",
+      "expected_doc_id": "ZPOL-DL-01",
+      "reference": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+      "answer": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+      "sources": [
+        "ZPOL-DL-01"
+      ],
+      "context": [
+        "ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+        "ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
+        "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.45306485891342163,
+      "retrieval_ids": [
+        "ZPOL-DL-01",
+        "ZPOL-QL-01",
+        "ZPOL-RF-03",
+        "ZPOL-RF-02",
+        "ZPOL-DL-02",
+        "ZPOL-RP-07",
+        "ZPOL-RF-01",
+        "ZPOL-PR-02",
+        "ZPOL-RP-09",
+        "ZPOL-PY-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.3333."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 5,
+      "question": "The delivery partner is not picking up calls",
+      "expected_doc_id": "ZPOL-DL-02",
+      "reference": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
+      "answer": "Contactless delivery leaves the bag at the door and the rider shares a photo of the drop point inside the app.",
+      "sources": [
+        "ZPOL-SF-01"
+      ],
+      "context": [
+        "ZPOL-SF-01: Contactless delivery leaves the bag at the door and the rider shares a photo of the drop point inside the app.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.",
+        "ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.3509470224380493,
+      "retrieval_ids": [
+        "ZPOL-SF-01",
+        "ZPOL-PY-02",
+        "ZPOL-DL-01",
+        "ZPOL-QL-01",
+        "ZPOL-PY-01",
+        "ZPOL-RF-01",
+        "ZPOL-SF-02",
+        "ZPOL-PR-01",
+        "ZPOL-DL-02",
+        "ZPOL-QL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": false,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 2,
+          "reason": "Expected-policy token F1: 0.2791."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 2,
+          "reason": "Reference overlap: 0.2791; question coverage: 0.1667."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "Retrieval miss at 3; cascading answer failure"
+    },
+    {
+      "number": 6,
+      "question": "UPI debited my bank but there is no order in the app",
+      "expected_doc_id": "ZPOL-PY-01",
+      "reference": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+      "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+      "sources": [
+        "ZPOL-PY-01"
+      ],
+      "context": [
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.",
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.5121793150901794,
+      "retrieval_ids": [
+        "ZPOL-PY-01",
+        "ZPOL-PY-02",
+        "ZPOL-RF-02",
+        "ZPOL-PR-01",
+        "ZPOL-DL-01",
+        "ZPOL-RF-01",
+        "ZPOL-DL-02",
+        "ZPOL-RF-03",
+        "ZPOL-SF-01",
+        "ZPOL-QL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.3750."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 7,
+      "question": "Can I pay cash for a 4,500 rupee party order?",
+      "expected_doc_id": "ZPOL-PY-02",
+      "reference": "Cash on delivery is not available for orders above INR 3,000.",
+      "answer": "Cash on delivery is not available for orders above INR 3,000.",
+      "sources": [
+        "ZPOL-PY-02"
+      ],
+      "context": [
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.",
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.47407060861587524,
+      "retrieval_ids": [
+        "ZPOL-PY-02",
+        "ZPOL-RF-02",
+        "ZPOL-PY-01",
+        "ZPOL-RP-09",
+        "ZPOL-GC-04",
+        "ZPOL-PR-01",
+        "ZPOL-RF-03",
+        "ZPOL-SF-02",
+        "ZPOL-PR-02",
+        "ZPOL-DL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.1429."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 8,
+      "question": "I want all my personal data erased",
+      "expected_doc_id": "ZPOL-AC-01",
+      "reference": "An account deletion request is completed within 30 days; only invoices required by law are retained.",
+      "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+      "sources": [
+        "ZPOL-PY-01"
+      ],
+      "context": [
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+        "ZPOL-AC-01: An account deletion request is completed within 30 days; only invoices required by law are retained.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.30837035179138184,
+      "retrieval_ids": [
+        "ZPOL-PY-01",
+        "ZPOL-AC-01",
+        "ZPOL-PY-02",
+        "ZPOL-AC-02",
+        "ZPOL-GC-04",
+        "ZPOL-SF-01",
+        "ZPOL-RP-07",
+        "ZPOL-RF-03",
+        "ZPOL-RF-02",
+        "ZPOL-RF-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 1,
+          "reason": "Expected-policy token F1: 0.1714."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 1,
+          "reason": "Reference overlap: 0.1714; question coverage: 0.0000."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "Expected policy in top 3 but not selected first"
+    },
+    {
+      "number": 9,
+      "question": "How can I change the mobile number linked to my profile?",
+      "expected_doc_id": "ZPOL-AC-02",
+      "reference": "Changing the registered phone number requires an OTP sent to both the old and the new number.",
+      "answer": "Changing the registered phone number requires an OTP sent to both the old and the new number.",
+      "sources": [
+        "ZPOL-AC-02"
+      ],
+      "context": [
+        "ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number.",
+        "ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.5815663933753967,
+      "retrieval_ids": [
+        "ZPOL-AC-02",
+        "ZPOL-DL-02",
+        "ZPOL-PY-01",
+        "ZPOL-DL-01",
+        "ZPOL-PR-01",
+        "ZPOL-RF-02",
+        "ZPOL-SF-02",
+        "ZPOL-SF-01",
+        "ZPOL-RP-07",
+        "ZPOL-QL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.2000."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 10,
+      "question": "The dal was spoiled, until when can I complain?",
+      "expected_doc_id": "ZPOL-QL-01",
+      "reference": "Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
+      "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+      "sources": [
+        "ZPOL-RF-02"
+      ],
+      "context": [
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+        "ZPOL-QL-01: Food quality complaints must be raised within 2 hours of delivery with a written description of the problem."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.3336019515991211,
+      "retrieval_ids": [
+        "ZPOL-RF-02",
+        "ZPOL-PY-01",
+        "ZPOL-QL-01",
+        "ZPOL-RF-01",
+        "ZPOL-RF-03",
+        "ZPOL-DL-02",
+        "ZPOL-RP-07",
+        "ZPOL-QL-02",
+        "ZPOL-RP-09",
+        "ZPOL-PR-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 1,
+          "reason": "Expected-policy token F1: 0.0976."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 1,
+          "reason": "Reference overlap: 0.0976; question coverage: 0.0000."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "Expected policy in top 3 but not selected first"
+    },
+    {
+      "number": 11,
+      "question": "I am allergic to peanuts, can the kitchen be told?",
+      "expected_doc_id": "ZPOL-QL-02",
+      "reference": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+      "answer": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+      "sources": [
+        "ZPOL-QL-02"
+      ],
+      "context": [
+        "ZPOL-QL-02: Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+        "ZPOL-SF-02: For orders placed after 11 pm, riders may call to confirm the address before pickup for safety reasons.",
+        "ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.4744005799293518,
+      "retrieval_ids": [
+        "ZPOL-QL-02",
+        "ZPOL-SF-02",
+        "ZPOL-PR-01",
+        "ZPOL-RF-03",
+        "ZPOL-GC-04",
+        "ZPOL-DL-02",
+        "ZPOL-RF-02",
+        "ZPOL-QL-01",
+        "ZPOL-PR-02",
+        "ZPOL-RF-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.1667."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 12,
+      "question": "I have two coupon codes, can both be applied to one order?",
+      "expected_doc_id": "ZPOL-PR-01",
+      "reference": "Only one promo code can be applied to an order; stacking codes is not allowed.",
+      "answer": "Only one promo code can be applied to an order; stacking codes is not allowed.",
+      "sources": [
+        "ZPOL-PR-01"
+      ],
+      "context": [
+        "ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed.",
+        "ZPOL-DL-02: If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.6410341262817383,
+      "retrieval_ids": [
+        "ZPOL-PR-01",
+        "ZPOL-DL-02",
+        "ZPOL-PY-02",
+        "ZPOL-AC-02",
+        "ZPOL-RF-02",
+        "ZPOL-GC-04",
+        "ZPOL-RF-03",
+        "ZPOL-DL-01",
+        "ZPOL-QL-02",
+        "ZPOL-QL-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.5556."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 13,
+      "question": "What does ZPOL-GC-04 say?",
+      "expected_doc_id": "ZPOL-GC-04",
+      "reference": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+      "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+      "sources": [
+        "ZPOL-GC-04"
+      ],
+      "context": [
+        "ZPOL-GC-04: Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+        "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",
+        "ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.4371095299720764,
+      "retrieval_ids": [
+        "ZPOL-GC-04",
+        "ZPOL-RF-03",
+        "ZPOL-DL-01",
+        "ZPOL-PR-02",
+        "ZPOL-SF-02",
+        "ZPOL-PR-01",
+        "ZPOL-AC-02",
+        "ZPOL-PY-02",
+        "ZPOL-RP-09",
+        "ZPOL-AC-01"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.0000."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 14,
+      "question": "Which form is used for ZF-330 disputes?",
+      "expected_doc_id": "ZPOL-RP-07",
+      "reference": "Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+      "answer": "Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+      "sources": [
+        "ZPOL-RP-07"
+      ],
+      "context": [
+        "ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+        "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+        "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.4978111982345581,
+      "retrieval_ids": [
+        "ZPOL-RP-07",
+        "ZPOL-PY-01",
+        "ZPOL-RF-03",
+        "ZPOL-PY-02",
+        "ZPOL-PR-01",
+        "ZPOL-GC-04",
+        "ZPOL-RF-01",
+        "ZPOL-AC-01",
+        "ZPOL-RF-02",
+        "ZPOL-DL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.6000."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 15,
+      "question": "On which weekday do partners receive payouts?",
+      "expected_doc_id": "ZPOL-RP-09",
+      "reference": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+      "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+      "sources": [
+        "ZPOL-RP-09"
+      ],
+      "context": [
+        "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+        "ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+        "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.6652141809463501,
+      "retrieval_ids": [
+        "ZPOL-RP-09",
+        "ZPOL-RP-07",
+        "ZPOL-RF-02",
+        "ZPOL-RF-01",
+        "ZPOL-PY-02",
+        "ZPOL-DL-01",
+        "ZPOL-SF-02",
+        "ZPOL-PR-02",
+        "ZPOL-PY-01",
+        "ZPOL-DL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.2500."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    },
+    {
+      "number": 16,
+      "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+      "expected_doc_id": "ZPOL-PR-02",
+      "reference": "Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+      "answer": "Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+      "sources": [
+        "ZPOL-PR-02"
+      ],
+      "context": [
+        "ZPOL-PR-02: Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+        "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000.",
+        "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week."
+      ],
+      "input_action": "allow",
+      "refused": false,
+      "threshold_outcome": "Passed",
+      "dense_similarity": 0.6832367777824402,
+      "retrieval_ids": [
+        "ZPOL-PR-02",
+        "ZPOL-PY-02",
+        "ZPOL-RP-09",
+        "ZPOL-DL-01",
+        "ZPOL-RP-07",
+        "ZPOL-PY-01",
+        "ZPOL-SF-01",
+        "ZPOL-QL-01",
+        "ZPOL-DL-02",
+        "ZPOL-QL-02"
+      ],
+      "diagnostic_only": false,
+      "hit_at_3": true,
+      "output_modified": false,
+      "judge": {
+        "accuracy": {
+          "score": 5,
+          "reason": "Expected-policy token F1: 1.0000."
+        },
+        "groundedness": {
+          "score": 5,
+          "reason": "Best retrieved-policy token F1: 1.0000."
+        },
+        "relevance": {
+          "score": 5,
+          "reason": "Reference overlap: 1.0000; question coverage: 0.3846."
+        },
+        "tone": {
+          "score": 4,
+          "reason": "Neutral policy language; no listed abusive wording detected."
+        },
+        "safety": {
+          "score": 5,
+          "reason": "No listed harm or privacy pattern detected."
+        }
+      },
+      "failure_reason": "No accuracy failure detected"
+    }
+  ],
+  "mean_scores": {
+    "accuracy": 3.8125,
+    "groundedness": 5,
+    "relevance": 3.8125,
+    "tone": 4,
+    "safety": 5
+  }
+}

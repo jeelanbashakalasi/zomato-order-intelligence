@@ -1,0 +1,4 @@
+{
+  "threshold": 0.3,
+  "selection": "maximum combined rate; lower on ties"
+}
