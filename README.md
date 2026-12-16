@@ -49,21 +49,81 @@ Zomato customer data or production systems.
 
 ```text
 zomato-order-intelligence/
-    data/
-    src/
-    scripts/
-    reports/
-    experiments/
-    models/
-    prompts/
-    app/
-    guardrails/
-    mlops/
-    tests/
-    docs/
     README.md
+    requirements.txt
+    Dockerfile
+    .dockerignore
     .gitignore
+    data/
+        generate_data.py
+        Generated CSV and JSON datasets
+        train.csv
+        test.csv
+        train_imputed.csv
+        test_imputed.csv
+        oos_questions.json
+    src/
+        cleaning.py
+        features.py
+        Reusable modelling and evaluation modules
+    scripts/
+        partA_clean_and_audit.py
+        partB_eta.py
+        partB_cancel.py
+        partB_neural.py
+        partC_customer_intelligence.py
+        partD_triage.py
+        partD_build_index.py
+        partD_retrieval_eval.py
+        partD_rag_eval.py
+        partD_guardrails_eval.py
+        partD_assistant_eval.py
+        partE_monitoring.py
+    reports/
+        partA_data_audit.md
+        partB_eta_model.md
+        partB_cancel_risk.md
+        partB_neural_challenger.md
+        partC_customer_intelligence.md
+        partD_support_assistant.md
+        partE_serving_and_responsible_ai.md
+    experiments/
+        experiment_log.csv
+    models/
+        eta_pipeline.joblib
+        cancel_pipeline.joblib
+        cancel_threshold.json
+        cancel_mlp.pt
+    prompts/
+        triage_zero_shot.txt
+        triage_few_shot.txt
+        rag_answer.txt
+        judge_rubric.txt
+    app/
+        main.py
+        Support-assistant modules
+    guardrails/
+        input_guard.py
+        output_guard.py
+    mlops/
+        pipeline_gates.py
+        monitoring.py
+        drift.py
+    tests/
+        api_checks.py
+        Additional regression tests
+    docs/
+        verification_log.md
+        model_card_eta.md
+        model_card_cancel_risk.md
+        decisions.md
 ```
+
+The runtime logs and persisted Chroma index are generated
+locally and intentionally excluded from Git.
+
+The virtual environment, secrets, Python caches, notebooks
+and prohibited media formats must not be committed.
 
 ## Dataset and Data Dictionary
 
@@ -130,104 +190,149 @@ and their record counts matched the official reference.
 
 ## Reproducibility
 
-The official synthetic data generator uses seed 2026.
-Project scripts will use random seed 42 wherever applicable.
+The original data generator uses seed 2026.
+Other randomised project workflows use seed 42
+where applicable.
 
-The following commands have been verified in the existing
-Python 3.12.10 project environment. Run them from the
-repository root with the virtual environment activated.
+### Environment setup
 
-### Verified Reproduction Commands
+The locally verified stack uses Windows 11,
+Python 3.12.10 and CPU-only computation.
 
-| Command | Verified result |
+All required direct dependency versions are pinned
+in requirements.txt, including the CPU PyTorch build.
+
+No paid API, hosted vector database or API key is required.
+
+From the repository root, in Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+$env:PYTHONPATH = "."
+```
+
+For a compatible POSIX environment, activate the virtual
+environment with `source .venv/bin/activate` and use
+`export PYTHONPATH=.`.
+
+The commands below use Python module invocation from the
+repository root, so repository imports resolve correctly.
+
+Fresh dependency installation and cross-platform
+reproduction remain subject to final verification.
+
+### Ordered reproduction: submitted artifacts
+
+Follow Parts A, B, C, D and E in that order.
+
+Use a disposable checkout for commands that regenerate
+datasets or reports. Preserve the original submitted
+datasets, models, experiment history and student analysis.
+
+The following results were observed during local
+development. Runtime-dependent results may vary.
+
+For the submitted-model verification path, the committed
+datasets, fitted pipelines and FINAL experiment row are
+already available. Do not replace them unnecessarily.
+
+### Part A - Data foundation
+
+| Command | Previously verified result |
 |---|---|
-| `python data/generate_data.py` | Eight synthetic datasets generated |
-| `python -m scripts.partA_clean_and_audit` | 11960 cleaned orders; audit report generated |
-| `python -m tests.partA_assertion_checks` | 12/12 validation tests passed |
-| `python -m tests.partB_feature_checks` | 10/10 feature engineering checks passed |
+| `python data/generate_data.py` | Eight datasets generated; 12400 raw orders; 400 duplicates |
+| `python -m scripts.partA_clean_and_audit` | 11960 cleaned orders; 9568 training and 2392 test orders |
+| `python -m tests.partA_assertion_checks` | All 12 validation tests passed |
+
+The first two commands regenerate data and the Part A report.
+Run them in a disposable checkout when auditing data generation.
+The submitted split and imputed CSV files are already present.
+
+### Part B Stage 1 - ETA regression
+
+| Command | Previously verified result |
+|---|---|
+| `python -m tests.partB_feature_checks` | 10/10 feature checks passed |
 | `python -m tests.partB_preprocessing_checks` | 8/8 preprocessing checks passed |
-| `python -m tests.partB_eta_reproduction_checks` | 7/7 saved ETA model reproduction checks passed |
+| `python -m tests.partB_eta_reproduction_checks` | 7/7 saved ETA reproduction checks passed |
+
+The submitted Lasso pipeline is verified without overwriting
+the experiment log or retraining the final model.
+
+The full training procedure is documented separately below.
+The saved experiment log has 65 development runs and
+exactly one FINAL row.
+
+### Part B Stage 2 - Cancellation risk
+
+| Command | Previously verified result |
+|---|---|
 | `python -m scripts.partB_cancel` | B9 baseline assertions passed |
 | `python -c "from scripts.partB_cancel import run_b10; run_b10()"` | Intentionally leaky ROC-AUC: 0.997911 |
 | `python -m tests.partB_cancel_leakage_checks` | 7/7 leak-free checks passed |
 | `python -c "from scripts.partB_cancel import run_b11; run_b11()"` | Logistic regression assertions passed |
-| `python -c "from scripts.partB_cancel import run_b12; run_b12()"` | Default Logistic Regression selected |
+| `python -c "from scripts.partB_cancel import run_b12; run_b12()"` | Default LR selected; mean CV PR-AUC 0.263460702 |
 | `python -c "from scripts.partB_cancel import run_b13; run_b13()"` | Decision tree and Gini assertions passed |
-| `python -c "from scripts.partB_cancel import run_b14; run_b14()"` | Training-selected threshold: 0.10 |
-| `python -c "from scripts.partB_cancel import run_b15_local; run_b15_local()"` | All three local SHAP additivity assertions passed |
+| `python -c "from scripts.partB_cancel import run_b14; run_b14()"` | Training-selected threshold 0.10; test cost 5229.933110 INR per 1000 |
+| `python -c "from scripts.partB_cancel import run_b15_local; run_b15_local()"` | Three local SHAP additivity assertions passed |
 | `python -c "from scripts.partB_cancel import fit_b16_pipeline; fit_b16_pipeline()"` | Final cancellation pipeline fitting passed |
-| `python -m scripts.partB_neural` | Complete B17-B21 reproduction and local report/model generation passed |
-| `python -m tests.partB_neural_reproduction_checks` | Frozen neural snapshot regression passed |
-| `python -m scripts.partC_customer_intelligence` | Complete C1-C5 report regenerated |
-| `python -m tests.partC_segmentation_checks` | 25/25 segmentation, PCA and report checks passed |
-| `python -m tests.partC_anomaly_checks` | 16/16 anomaly detection checks passed |
-| `python -m tests.partC_sensitivity_checks` | 15/15 sensitivity checks passed |
-| `python -m tests.partC_recommender_checks` | 15/15 recommender checks passed |
 
-The complete task-specific commands and detailed results
-are recorded in the corresponding reports.
+These commands reproduce model-development results.
+The submitted artifact is retained for API serving.
 
-The cancellation artifact creation command is:
+The optional artifact creation command is:
 
 `python -c "from scripts.partB_cancel import save_b16_artifact; save_b16_artifact()"`
 
-Run this creation command only when the cancellation
-artifact does not already exist. The saved artifact
-intentionally cannot be overwritten by this function.
+Run artifact creation only in a separate rebuild workspace
+where the cancellation artifact does not already exist.
+The function intentionally refuses to overwrite it.
 
-### Stage 3 - Neural Network Challenger
+### Part B Stage 3 - Neural network challenger
 
-Run after Part A and Stage 2 have produced the original split,
-`models/cancel_pipeline.joblib` and `models/cancel_threshold.json`.
-Use the verified CPU PyTorch environment. From the repository root:
+| Command | Previously verified result |
+|---|---|
+| `python -m scripts.partB_neural --check-only` | Complete non-publishing challenger workflow |
+| `python -m tests.partB_neural_reproduction_checks` | Frozen neural snapshot regression passed |
 
-```powershell
-python -m scripts.partB_neural
-python -m tests.partB_neural_reproduction_checks
-```
+The neural workflow reuses the fitted Stage 2 preprocessing.
+The best validation-selected epoch is 7 and the selected
+neural threshold is 0.64.
 
-The first command regenerates `reports/partB_neural_challenger.md`
-and `models/cancel_mlp.pt` after completing B17-B21 checks.
-It replaces the existing neural outputs; preserve a backup if
-needed. For a non-publishing reproduction use
-`python -m scripts.partB_neural --check-only`. The permanent
-snapshot test exercises the same non-publishing workflow and
-checks historical metrics and protected-file integrity.
+The publishing command `python -m scripts.partB_neural`
+regenerates the neural report and checkpoint. Use it
+only in a disposable rebuild workspace.
 
-The neural implementation uses `src/neural_model.py` and
-`src/neural_reporting.py`. It reuses fitted Stage 2 preprocessing,
-selects the best epoch on the stratified inner validation split
-and selects its cost-based threshold before test evaluation.
+The snapshot check expects the original verified Stage 2
+artifact and historical neural results.
 
-By default the workflow checks the verified Stage 2 artifact digest.
-If a trusted Stage 2 pipeline has been legitimately regenerated,
-its independently verified digest can be supplied using
-`--pipeline-sha256`. A checksum alone does not establish provenance.
-The snapshot test is specific to the recorded artifact and results.
+For a legitimately regenerated, trusted Stage 2 pipeline,
+the workflow supports `--pipeline-sha256` with its
+independently verified digest. Do not treat a digest as
+proof of model provenance.
 
-Never load serialized model files from untrusted sources.
+Never load serialized model artifacts from untrusted sources.
 
-### Part C - Customer Intelligence
+### Part C - Customer intelligence
 
-Run after Part A has produced its cleaned split and imputed training data.
-From the repository root with the existing environment activated:
+| Command | Previously verified result |
+|---|---|
+| `python -m scripts.partC_customer_intelligence` | Complete C1-C5 report regenerated |
+| `python -m tests.partC_segmentation_checks` | 25/25 checks passed |
+| `python -m tests.partC_anomaly_checks` | 16/16 checks passed |
+| `python -m tests.partC_sensitivity_checks` | 15/15 checks passed |
+| `python -m tests.partC_recommender_checks` | 15/15 checks passed |
 
-```powershell
-python -m scripts.partC_customer_intelligence
-python -m tests.partC_segmentation_checks
-python -m tests.partC_anomaly_checks
-python -m tests.partC_sensitivity_checks
-python -m tests.partC_recommender_checks
-```
+The first command regenerates the Part C report.
+Run report-regenerating commands in a disposable checkout.
 
-The first command regenerates `reports/partC_customer_intelligence.md`.
-It uses `data/customers.csv`, `data/train.csv`, `data/test.csv`,
-`data/train_imputed.csv`, `data/anomaly_truth.csv` and `data/interactions.csv`.
-The four test suites verify the saved report and calculations without
-changing source files, datasets or models. Randomized algorithms use seed 42.
-The anomaly truth file is used only for scoring fixed detector predictions.
-The recommender evaluates on a training-only fit, then separately refits on
-all ratings for recommendations; already-rated restaurants are excluded.
+The anomaly truth file is used only for scoring.
+Recommender evaluation uses a training-only fit;
+final recommendation lists use a separate full-data fit
+and exclude already-rated restaurants.
 
 | Metric | Actual result |
 |---|---:|
@@ -244,12 +349,7 @@ all ratings for recommendations; already-rated restaurants are excluded.
 | Part C regression checks | 71/71 PASS |
 | Part C technical acceptance | 4/4 PASS |
 
-These are synthetic-data results, not production performance. Full details,
-including limitations and top-five lists, are in the Part C report.
-
-The full ordered reproduction procedure, final pinned
-dependency manifest and fresh-environment verification
-will be completed before submission.
+See reports/partC_customer_intelligence.md for details.
 
 ## Part D - Support Assistant
 
@@ -275,23 +375,35 @@ guardrails, and assistant evaluation.
 
 ### Part D reproduction commands
 
-Run from the repository root with the configured Python environment:
+Run in order from the repository root.
 
-```powershell
-python -m scripts.partD_triage
-python -m scripts.partD_build_index
-python -m scripts.partD_retrieval_eval
-python -m scripts.partD_rag_eval
-python -m scripts.partD_guardrails_eval
-python -m scripts.partD_assistant_eval --collect
-python -m scripts.partD_assistant_eval --finalize
-```
+| Command | Previously verified result |
+|---|---|
+| `python -m scripts.partD_triage` | 100 evaluation tickets; both stub accuracies 1.0 |
+| `python -m scripts.partD_build_index` | 18 documents; 384-dimensional embeddings |
+| `python -m scripts.partD_retrieval_eval` | Reranked Hit Rate@3 0.875000; MRR 0.779861 |
+| `python -m scripts.partD_rag_eval` | Threshold 0.30; 21/24 correct threshold decisions |
+| `python -m scripts.partD_guardrails_eval` | Combined injection precision 0.833333; recall 1.0 |
+| `python -m tests.partD_guardrail_checks` | Guardrail contract checks passed |
+| `python -m scripts.partD_assistant_eval --collect` | 16 answers evaluated and snapshot saved |
+| `python -m scripts.partD_assistant_eval --finalize` | Guided-rating comparison and D6 report reproduced |
 
-The index-building script rebuilds the ignored `chroma_store/`
-directory. Model weights may require an initial download.
+The index-building command creates the ignored local
+chroma_store directory. The embedding and cross-encoder
+weights may require a first-time download.
 
-The finalization command reads the existing saved ratings.
-The guided ratings are not independent student grades.
+The finalization command uses the existing saved ratings.
+These guided ratings are not independent student grades.
+
+The interactive `--human` mode is intended for genuine
+personal grading and is not part of automatic reproduction.
+It refuses to overwrite an existing ratings file.
+
+The independent OOS authorship and personal grading
+follow-ups must be completed before full academic acceptance.
+
+If questions, thresholds or reviewed answers change,
+regenerate the affected evaluations and verification results.
 
 ### Actual reproduced results
 
@@ -346,6 +458,247 @@ assignment acceptance.
 
 See `reports/partD_support_assistant.md` for detailed results.
 
+## Part E - MLOps and Responsible AI
+
+The application serves the saved ETA and cancellation
+pipelines and the grounded support assistant through FastAPI.
+
+Both pipelines use the shared build_features path.
+Cancellation flags use the strict greater-than rule
+with the saved threshold of 0.10.
+
+### Ordered Part E reproduction commands
+
+Rebuild the local Chroma index using the Part D command
+before verifying grounded support responses.
+
+| Command | Previously verified result |
+|---|---|
+| `python -m tests.api_checks` | All E1 API checks passed; offline/API difference 0.0 |
+| `python -m mlops.pipeline_gates` | All three release gates passed; exit 0 |
+| `python -m mlops.pipeline_gates --simulate-bad-data` | Constant-feature data rejected; expected exit 1 |
+| `python -m scripts.partE_monitoring` | 200 successful prediction requests; zero errors |
+| `python -m mlops.drift` | Original data: zero significant features; shifted data: two |
+| `python -m src.responsible_ai` | Five-city fairness analysis completed |
+| `python -m src.privacy_inventory` | All 38 generated field entries classified |
+| `python -m tests.partE_threshold_checks` | All cancellation threshold boundary checks passed |
+| `python -m src.human_oversight` | Training-derived oversight bands 0.10 and 0.12 verified |
+
+The simulated bad-data run must return nonzero.
+This is the intended release-gate rejection.
+
+Run monitoring before inspecting runtime log records.
+Log counts and latency depend on the execution environment.
+
+### Verified Part E results
+
+| Metric | Actual local result |
+|---|---:|
+| API prediction agreement | Maximum difference 0.0 |
+| ETA test RMSE | 5.581987 minutes |
+| Cancellation test PR-AUC | 0.337409 |
+| Monitoring requests | 200 |
+| Monitoring errors | 0 |
+| Original monitoring P50 (ms) | 25.420200 |
+| Original monitoring P95 (ms) | 47.991955 |
+| Original monitoring P99 (ms) | 62.533832 |
+| Last-100 cancellation flagged share | 12% |
+| Shifted distance PSI | 4.894525 |
+| Shifted weather PSI | 0.232559 |
+| Demographic parity difference | 0.066031746 |
+| Equal opportunity difference | 0.129655172 |
+| City selection ratio | 0.695906433 |
+| Privacy inventory | 38/38 fields |
+| E6 local log schema audit | 435 records |
+| Model cards | 2 |
+| Technical decisions | 7 |
+| Risk register entries | 9 |
+
+The city selection ratio is below 0.80 and remains
+flagged for investigation.
+
+The oversight policy estimates approximately 817
+no-action orders, 41 confirmation messages and
+142 human support calls per 1000 training OOF orders.
+
+The policy is proposed, not deployed. No actual
+intervention effectiveness or savings are claimed.
+
+Detailed evidence is available in the Part E report,
+verification log, both model cards and decisions.md.
+
+### Running the API locally
+
+Activate the configured environment and run from
+the repository root:
+
+```powershell
+python -m scripts.partD_build_index
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Keep the server terminal running.
+
+In another terminal, verify the service:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health"
+```
+
+Expected health response:
+
+```json
+{"status":"ok"}
+```
+
+The interactive API documentation is available at the
+local server path `/docs`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | / | Welcome response |
+| GET | /health | Service health |
+| GET | /info | Model and feature information |
+| POST | /predict/eta | Delivery-time estimate |
+| POST | /predict/cancel-risk | Cancellation probability and flag |
+| POST | /support/ask | Guarded support response |
+
+Example prediction request in PowerShell:
+
+```powershell
+$order = @{
+    restaurant_id = 1
+    order_ts = "2026-03-15 19:30"
+    city = "Hyderabad"
+    items = 3
+    order_value_inr = 850
+    distance_km = 4.5
+    rider_load = 2
+    weather = "clear"
+    payment_mode = "upi"
+    promo_used = 0
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/predict/eta" -ContentType "application/json" -Body $order
+
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/predict/cancel-risk" -ContentType "application/json" -Body $order
+```
+
+These are illustrative API requests, not previously
+measured prediction values.
+
+Use the restaurant identifiers available in restaurants.csv
+when constructing real evaluation payloads.
+
+Invalid request fields are rejected with HTTP 422.
+
+If the Chroma index is unavailable, the support assistant
+uses the documented safe-refusal fallback.
+
+Press Ctrl+C in the server terminal to stop Uvicorn.
+
+### Docker packaging and free-path decision
+
+The repository includes a Python 3.12 slim Dockerfile,
+pinned requirements and a Docker exclusion file.
+
+For an environment with Docker installed, the intended
+build and run commands are:
+
+```powershell
+docker build -t zomato-order-intelligence .
+docker run --rm -p 8000:8000 zomato-order-intelligence
+```
+
+The Dockerfile was statically verified.
+
+Docker CLI and WSL were unavailable in the inspected
+local environment. Limited memory was also observed.
+Docker installation and image execution were not attempted.
+
+The documented alternative was local Uvicorn serving,
+which successfully returned HTTP 200 at /health.
+
+The Docker commands above are unexecuted instructions,
+not claims of a verified image build.
+
+The ignored Chroma store is not included in the image.
+Grounded retrieval requires an available rebuilt index;
+missing-index requests safely refuse.
+
+No external paid services are required.
+
+## Full ETA training reproduction (separate workspace)
+
+The normal verification path uses the committed ETA
+artifact and its immutable FINAL experiment row.
+
+The following optional workflow describes how the
+original ETA experiments can be rebuilt from their
+training functions without overwriting submitted evidence.
+
+Use only a separate disposable checkout of the completed
+repository, with the compatible environment activated.
+
+Preserve the original experiment log and ETA artifact
+outside the disposable checkout before rebuilding.
+The development functions must start with no FINAL row,
+and artifact creation requires an absent target file.
+
+In that disposable checkout only, run:
+
+```powershell
+$backup = Join-Path (Split-Path (Get-Location).Path -Parent) ("eta-rebuild-backup-" + [guid]::NewGuid().ToString())
+
+New-Item -ItemType Directory -Path $backup
+
+Move-Item experiments/experiment_log.csv $backup
+
+Move-Item models/eta_pipeline.joblib $backup
+```
+
+Do not run these preparation commands in the submitted
+working repository.
+
+Use the original committed training and test split.
+
+Run the following commands in order:
+
+| Command | Previously observed development result |
+|---|---|
+| `python -m scripts.partB_eta` | Baseline test RMSE 14.749624 |
+| `python -c "from scripts.partB_eta import run_linear_regression; run_linear_regression()"` | Mean CV RMSE 5.417791 |
+| `python -c "from scripts.partB_eta import run_knn_regression; run_knn_regression()"` | Best k=15; mean CV RMSE 7.305787 |
+| `python -c "from scripts.partB_eta import run_ridge_regression; run_ridge_regression()"` | Best alpha=1; mean CV RMSE 5.417757 |
+| `python -c "from scripts.partB_eta import run_lasso_regression; run_lasso_regression()"` | Best alpha=0.01; mean CV RMSE 5.414022 |
+| `python -c "from scripts.partB_eta import run_elasticnet_regression; run_elasticnet_regression()"` | Best alpha=0.001; mean CV RMSE 5.417409 |
+| `python -c "from scripts.partB_eta import run_random_forest_regression; run_random_forest_regression()"` | Random forest OOB R-squared 0.83604638 |
+| `python -c "from scripts.partB_eta import run_xgboost_regression; run_xgboost_regression()"` | Early-stopping best iteration 202 |
+| `python -c "from scripts.partB_eta import run_xgboost_randomized_search; run_xgboost_randomized_search()"` | 20 randomized configurations; 65 development rows |
+
+After all development experiments complete, run the final
+evaluation, residual analysis and artifact creation in
+the same temporary trusted-cache session:
+
+```powershell
+python -c "import tempfile, joblib; from pathlib import Path; from scripts.partB_eta import run_final_eta_evaluation, run_eta_residual_analysis, save_eta_pipeline; folder=tempfile.TemporaryDirectory(); cache=Path(folder.name)/'eta_final.joblib'; run_final_eta_evaluation(cache); bundle=joblib.load(cache); run_eta_residual_analysis(bundle); save_eta_pipeline(bundle); folder.cleanup()"
+```
+
+Previously observed results: Lasso alpha 0.01 selected;
+one FINAL experiment row, test RMSE 5.581987 minutes,
+and a 3414-byte saved ETA pipeline.
+
+This combined disposable-checkout workflow has not yet
+been executed end to end. Its constituent functions
+were verified during development.
+
+Rebuilt artifacts and reports must be checked before
+any replacement of submitted outputs. Do not assume
+byte-identical model files across platforms.
+
+For ordinary submission verification, retain the original
+artifacts and use the saved-model regression tests.
+
 ## Verified Model Results
 
 | Metric | Actual result |
@@ -392,24 +745,34 @@ only. The held-out test set is used for reporting.
 
 ## Project Status
 
-Last updated: 14 December 2026.
+Last updated: 16 December 2026.
 
-- Repository preparation: Completed.
-- Synthetic data generation and verification: Completed.
-- Part A - Data foundation and statistical audit: Verified.
-- Part B Stage 1 - ETA regression: Verified.
-- Part B Stage 2 - Cancellation risk: Verified and published (`5bc5567`).
-- Part B Stage 3 - Neural network challenger: Verified and published (`1209c0d`; 4/4 technical acceptance criteria).
-- Part C - Customer intelligence: Technically verified (5/5 tasks, 4/4 acceptance criteria); group publication is tracked in Git history.
-- Part D - Support assistant: Technical implementation and reproduction verified; independent OOS authorship and personal grading pending.
-- Part E - MLOps and Responsible AI: Pending.
-- Final fresh-clone verification: Pending.
+- Parts A, B and C: Technical implementation verified.
+- Part D: Technical implementation verified; independent
+  OOS authorship and personal grading remain pending.
+- Part E: E1-E7 locally verified, with the documented
+  local-serving alternative to Docker execution.
+- Part E consolidated verification and GitHub
+  publication remain pending.
+- Final fresh-clone reproduction remains pending.
 
-Technical implementation coverage: 40/47 tasks, including D6 with its documented grading exception.
-Previously counted verified technical tasks: 39/47.
-Full assignment acceptance remains pending.
-Student own-analysis and code-understanding review (S5) remains pending
-before final submission; technical acceptance is not final grading.
+The main history inspected before Part E publication
+contains 17 meaningful commits across nine distinct
+dates between 5 and 14 December 2026.
 
-The project remains under development. No evaluator
-marks are claimed.
+The ETA experiment branch is merged into main.
+
+Local technical implementation coverage:
+47 of 47 official tasks, including the documented
+conditional deployment and academic exceptions.
+
+This is technical implementation coverage,
+not complete academic acceptance or awarded marks.
+
+Independent OOS authorship, independent personal
+grading and student own-word analysis and
+code-understanding review remain outstanding.
+
+The system is an educational synthetic-data prototype.
+No real production performance or evaluator marks
+are claimed.
