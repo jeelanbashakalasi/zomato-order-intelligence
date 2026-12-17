@@ -49,7 +49,15 @@ The selection uses the observed elbow and Dunn index evidence for this dataset. 
 
 ### Own-analysis review
 
-Pending student interpretation and code-understanding review before final submission.
+**Original student response (Roman Hindi; guided concept review):**
+
+Hamne K=3 select kiya kyunki is par sabse zyada WCSS reduction (74.89%) aur highest Dunn Index (0.3342) mila, jo indicate karta hai ki teen groups banane se customers apne cluster ke andar similar hain aur doosre clusters se achhi tarah separated hain.
+
+**English translation (AI-assisted language editing):**
+
+I selected K=3 because it had the largest WCSS reduction (74.89%) and the highest Dunn Index (0.3342) among the tested choices, indicating relatively compact and separated clusters.
+
+This records a targeted concept review, not verification of every submitted code line.
 
 ## C2 — Segment Profiles and Dimensionality Reduction
 
@@ -102,7 +110,15 @@ Because PCA combines original features linearly, its components are less directl
 
 ### Own-analysis review
 
-Pending student interpretation and code-understanding review before final submission.
+**Original student response (Roman Hindi; guided concept review):**
+
+Agar ham StandardScaler use nahi karte, toh average order value jaise bade numerical scale wale features distance calculation mein dominate kar sakte hain, jiski wajah se K-Means doosre features ko kam importance dega aur customer groups balanced nahi banenge.
+
+**English translation (AI-assisted language editing):**
+
+Without StandardScaler, features with large numerical scales, such as average order value, could dominate distance calculations, causing K-Means to give less influence to other features. Standardization does not guarantee equally sized clusters.
+
+This records a targeted concept review, not verification of every submitted code line.
 
 ## C3 — Anomaly Detection using Three Methods
 
@@ -177,7 +193,15 @@ These metrics measure recovery of the synthetic injected anomalies on the combin
 
 ### Own-analysis review
 
-Pending student interpretation and code-understanding review before final submission.
+**Original student response (Roman Hindi; guided concept review):**
+
+Agar Anomaly Detection model kisi order ko unusual flag karta hai, toh usko automatically fraud nahi maanna chahiye, kyunki customer kisi special occasion ya party ke liye bhi bada order kar sakta hai, isliye fraud confirm karne se pehle further investigation karni chahiye.
+
+**English translation (AI-assisted language editing):**
+
+An unusual order should not automatically be treated as fraud: a customer may place a large order for a special occasion or party. Further investigation is necessary before confirming fraud.
+
+This records a targeted concept review, not verification of every submitted code line.
 
 ## C4 — Sensitivity and Limits
 
@@ -243,7 +267,15 @@ Recommendation word count: 94 (maximum 120).
 
 ### Own-analysis review
 
-Provisional interpretation; pending student own-words and code-understanding review before submission.
+**Original student response (Roman Hindi; guided concept review):**
+
+Haan, contamination 1% se 5% badhane par model zyada orders ko anomaly flag karega, jiski wajah se kuch normal orders bhi incorrectly anomaly classify ho sakte hain aur false positives ka risk badh sakta hai.
+
+**English translation (AI-assisted language editing):**
+
+Increasing contamination from 1% to 5% can flag more orders, including normal orders, and increase the risk of false positives.
+
+This records a targeted concept review, not verification of every submitted code line.
 
 ## C5 — Item-based Collaborative Filtering
 
@@ -325,4 +357,25 @@ User 3's actual mean is 2.666667, not the reference example's stated mean of 4.0
 
 ### Own-analysis review
 
-Provisional interpretation; pending student own-words and code-understanding review before submission.
+**Original student response (Roman Hindi; guided concept review):**
+
+Recommendation system User 3 ko Restaurant B recommend kar sakta hai kyunki Restaurant A aur B ki historical ratings similar hain aur User 3 ne Restaurant A ko achhi rating di hai, isliye possibility hai ki User 3 ko Restaurant B bhi pasand aaye.
+
+**English translation (AI-assisted language editing):**
+
+In the illustrative example, the system may recommend Restaurant B to User 3 because A and B have similar historical rating patterns and User 3 rated A highly. This suggests, but does not guarantee, that User 3 may like B.
+
+This records a targeted concept review, not verification of every submitted code line.
+
+<!-- BEGIN STUDENT PERSONAL ANALYSIS -->
+## Student Personal Analysis
+
+**Original student observation (Roman Hindi):**
+
+Har customer group ki ordering habits ke hisaab se offers aur recommendations dene se Zomato ko customer satisfaction badhane, zyada orders generate karne aur marketing cost kam karne mein madad milegi.
+
+**English translation (AI-assisted language editing):**
+
+Providing offers and recommendations based on each customer group's ordering habits can help Zomato improve customer satisfaction, generate more orders and reduce marketing costs.
+
+<!-- END STUDENT PERSONAL ANALYSIS -->

@@ -2866,3 +2866,65 @@ Rebuilds used a separate Windows CPU workspace.
 The original submitted artifacts were preserved.
 Docker execution and other platforms remain unverified.
 S5 own-word analysis and code-understanding review remain outstanding.
+
+
+## S5 student analysis and targeted verification - 17 December 2026
+
+This entry supersedes the earlier pending own-word analysis status.
+The historical fresh-clone results above refer to the earlier revision.
+
+- Seven reports contain original student observations in Roman Hindi and
+  disclosed AI-assisted English language editing.
+- Five additional Part C task responses are included in the report and
+  integrated report generator.
+- The student answered seven basic and five Part C guided concept questions
+  correctly. This sampled review does not independently verify understanding
+  of every submitted line; S5 requires that ability.
+- Student-run verification: 7/7 report section checks passed; repeated helper
+  execution left all seven reports unchanged; Part A regeneration and analysis
+  restoration passed with no tracked dataset or model differences reported.
+- Student-run Part C regression checks: C1+C2 25/25, C3 16/16, C4 15/15,
+  C5 15/15 (71/71 total), including exact report reproduction and protected-file
+  checks. Git whitespace verification reported no errors.
+
+To restore student sections after report generation, run from the repository root:
+
+```text
+python -m scripts.append_personal_analysis
+python -m scripts.append_personal_analysis --check
+```
+
+Only Part A restoration and Part C integrated reproduction have been
+explicitly tested after these changes. The helper includes dated status
+corrections; recheck them if underlying evaluation results change.
+
+A separate uploaded-snapshot audit used a different Python/library environment.
+Exact neural training reproduction did not match the historical results, and
+the full API check could not pass its support section without the local Chroma
+index and retrieval dependencies. These are unresolved checks in that audit
+environment, not evidence of a failure in the previously verified Windows
+environment. The submitted model hashes matched the historical artifacts.
+Docker image execution remains unverified; the documented local-serving
+alternative is retained. Latest-revision publication and submission are not
+confirmed by this entry. No evaluator marks are claimed.
+
+
+## Follow-up portability and documentation check - 17 December 2026
+
+A separate Linux snapshot audit identified a D6 saved-input path separator
+mismatch. The evaluator now emits slash-separated relative paths and normalizes
+legacy Windows keys when validating saved evidence. Duplicate normalized keys
+and changed byte hashes are still rejected. The existing 16-answer snapshot
+and eight human ratings remain unchanged. In the temporary Linux audit copy,
+legacy and slash-separated keys were accepted, deliberately changed hashes
+and duplicate normalized keys were rejected, D6 saved-evidence finalization
+passed, and all seven personal analysis sections passed verification.
+This was a saved-evidence check, not a new retrieval evaluation.
+
+The README and packaging decision record now reflect the previously verified
+17 December Windows full rebuild. The Linux audit used different dependency
+versions; exact neural reproduction and full fresh retrieval were not
+verified there. Regenerated CSV byte hashes can differ by platform line
+endings; retain the submitted data and compatible Windows environment for
+exact reproduction. Docker execution remains unverified. Final local
+application of these corrections and latest-revision publication are pending.

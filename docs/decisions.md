@@ -253,9 +253,10 @@ returned HTTP 200.
 The packaging files were statically checked.
 
 Container build compatibility and Linux runtime
-behaviour remain unverified. Final fresh-clone
-dependency installation and reproduction also
-remain pending.
+behaviour remain unverified. Fresh-clone dependency
+installation and reproduction were subsequently verified
+on 17 December 2026 in the Windows CPU environment.
+See `docs/verification_log.md` for the audit scope.
 
 The assignment fallback acceptance is subject
 to the applicable assessment conditions.
@@ -325,7 +326,7 @@ controls from proposed future safeguards.
 | R-005 | Unsupported support answers or prompt injection | High | Existing retrieval grounding, refusal and input/output guards; extend adversarial evaluation before deployment | Partially controlled |
 | R-006 | Privacy leakage or re-identification through logs | High | Existing identifier exclusion, restricted log schema and Git log exclusion; proposed production access and retention controls | Partially controlled |
 | R-007 | Input drift may affect model reliability | Medium | Existing PSI/KS checks and simulated shift; proposed labelled performance review before retraining | Monitoring implemented; production risk remains |
-| R-008 | Container or fresh-clone reproduction failure | Medium | Existing dependency pins, Docker specification and local health verification; complete final reproduction checks | Docker execution unverified |
+| R-008 | Container or fresh-clone reproduction failure | Medium | Existing dependency pins, Docker specification, local health verification and Windows fresh-clone reproduction checks | Docker execution unverified |
 | R-009 | Inconsistent classification at the exact threshold | Medium | Consistent strict comparison and permanent boundary regression test | Locally resolved; retain regression test |
 
 ## 3. Review and maintenance policy

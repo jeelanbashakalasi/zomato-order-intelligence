@@ -1865,3 +1865,16 @@ Actual execution results:
 - No test-based model or threshold selection performed.
 
 Verification date: 10 December 2026.
+
+<!-- BEGIN STUDENT PERSONAL ANALYSIS -->
+## Student Personal Analysis
+
+**Original student observation (Roman Hindi):**
+
+Agar kisi order ka cancellation risk high hai, toh Zomato ko us order par extra attention dena chahiye aur delivery mein koi problem ho toh jaldi resolve karna chahiye, taaki cancellation ki possibility kam ho sake.
+
+**English translation (AI-assisted language editing):**
+
+If an order has a high cancellation risk, Zomato should give it additional attention and quickly resolve any delivery-related issues to reduce the possibility of cancellation.
+
+<!-- END STUDENT PERSONAL ANALYSIS -->

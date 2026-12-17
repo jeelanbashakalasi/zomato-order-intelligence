@@ -2,6 +2,10 @@
 
 from pathlib import Path
 
+from scripts.append_personal_analysis import (
+    ANALYSES, student_c_review, updated_report,
+)
+
 import numpy as np
 import pandas as pd
 
@@ -190,8 +194,7 @@ def build_c1_report(comparison, selected_k, customer_count):
         "",
         "### Own-analysis review",
         "",
-        "Pending student interpretation and "
-        "code-understanding review before final submission.",
+        student_c_review("C1"),
         "",
     ])
 
@@ -336,8 +339,7 @@ def build_c2_report(
         "",
         "### Own-analysis review",
         "",
-        "Pending student interpretation and code-understanding "
-        "review before final submission.",
+        student_c_review("C2"),
         "",
     ])
 
@@ -470,7 +472,7 @@ def build_c3_report(result):
         "",
         "### Own-analysis review",
         "",
-        "Pending student interpretation and code-understanding review before final submission.",
+        student_c_review("C3"),
         "",
     ])
     return "\n".join(lines)
@@ -611,7 +613,7 @@ def build_c4_report(result):
         "", "### Deployment recommendation and limitations", "",
         paragraph, "", f"Recommendation word count: {len(paragraph.split())} (maximum 120).",
         "", "### Own-analysis review", "",
-        "Provisional interpretation; pending student own-words and code-understanding review before submission.", "",
+        student_c_review("C4"), "",
     ])
     return "\n".join(lines)
 
@@ -755,9 +757,12 @@ def build_c5_report(result):
         ])
     lines.extend([
         "", "### Own-analysis review", "",
-        "Provisional interpretation; pending student own-words and code-understanding review before submission.", "",
+        student_c_review("C5"), "",
     ])
-    return "\n".join(lines)
+    original, english = ANALYSES[REPORT_PATH.name]
+    return updated_report(
+        "\n".join(lines).encode("utf-8"), original, english
+    ).decode("utf-8")
 
 
 def main():

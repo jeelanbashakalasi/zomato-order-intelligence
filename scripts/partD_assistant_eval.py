@@ -77,7 +77,7 @@ def write_json(path, value):
 
 def input_hashes():
     return {
-        str(path): hashlib.sha256(
+        path.as_posix(): hashlib.sha256(
             path.read_bytes()
         ).hexdigest()
         for path in (GOLDEN, CORPUS, THRESHOLD)
@@ -352,7 +352,16 @@ def load_snapshot():
 
     assert len(snapshot["rows"]) == 16
 
-    assert snapshot["input_hashes"] == input_hashes(), (
+    # Accept legacy Windows path separators without weakening byte hashes.
+    saved_hashes = snapshot["input_hashes"]
+    normalized_hashes = {
+        key.replace("\\", "/"): value
+        for key, value in saved_hashes.items()
+    }
+    assert len(normalized_hashes) == len(saved_hashes), (
+        "Duplicate evaluation input paths after normalization."
+    )
+    assert normalized_hashes == input_hashes(), (
         "Evaluation inputs changed. Re-run collection."
     )
 

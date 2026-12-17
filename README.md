@@ -79,6 +79,7 @@ zomato-order-intelligence/
         partD_guardrails_eval.py
         partD_assistant_eval.py
         partE_monitoring.py
+        append_personal_analysis.py
     reports/
         partA_data_audit.md
         partB_eta_model.md
@@ -251,6 +252,22 @@ already available. Do not replace them unnecessarily.
 The first two commands regenerate data and the Part A report.
 Run them in a disposable checkout when auditing data generation.
 The submitted split and imputed CSV files are already present.
+
+### Restore student analysis after report regeneration
+
+After any report-regenerating workflow, run from the repository root:
+
+| Command | Expected result |
+|---|---|
+| `python -m scripts.append_personal_analysis` | Seven reports processed; missing student sections restored |
+| `python -m scripts.append_personal_analysis --check` | 7/7 personal analysis sections verified |
+
+The helper preserves original student observations and discloses AI-assisted
+language editing. It also applies dated documentation corrections for this
+verified snapshot. Review these corrections if underlying results change.
+Part A restoration and Part C integrated report reproduction were tested;
+restoration after every other generator has not been separately verified.
+The Part C generator includes the five task-specific student responses.
 
 ### Part B Stage 1 - ETA regression
 
@@ -456,9 +473,10 @@ The student personally graded questions 9 to 16. The review sample
 was revised after an earlier guided review. Judge results had
 previously been displayed, so this was not a blind evaluation.
 
-Student own-word analysis and code-understanding review (S5)
-also remain pending. These are explicit exceptions to full
-assignment acceptance.
+Student own-word observations have since been integrated into all seven
+reports, with AI-assisted translation disclosed. Twelve guided concept
+responses were accepted in the student review. This is not independent
+verification of the ability to explain every submitted code line (S5).
 
 See `reports/partD_support_assistant.md` for detailed results.
 
@@ -692,9 +710,10 @@ Previously observed results: Lasso alpha 0.01 selected;
 one FINAL experiment row, test RMSE 5.581987 minutes,
 and a 3414-byte saved ETA pipeline.
 
-This combined disposable-checkout workflow has not yet
-been executed end to end. Its constituent functions
-were verified during development.
+This combined disposable-checkout workflow was executed
+end to end on 17 December 2026 in the compatible Windows
+CPU environment. See the final fresh-clone verification
+entry in `docs/verification_log.md`.
 
 Rebuilt artifacts and reports must be checked before
 any replacement of submitted outputs. Do not assume
@@ -772,8 +791,11 @@ conditional deployment and academic exceptions.
 This is technical implementation coverage,
 not complete academic acceptance or awarded marks.
 
-Student own-word analysis and full code-understanding
-verification (S5) remain outstanding.
+Student own-word analysis is integrated into all seven reports. Five
+additional Part C responses are included. The student completed seven basic
+and five Part C guided concept checks. Full line-by-line understanding has
+not been independently verified. The student must be able to explain every
+submitted line as required by S5. See the dated S5 verification log entry.
 
 The system is an educational synthetic-data prototype.
 No real production performance or evaluator marks
@@ -807,4 +829,6 @@ Fresh-clone monitoring P95: 23.208275 ms.
 Rebuilds used a separate Windows CPU workspace.
 The original submitted artifacts were preserved.
 Docker execution and other platforms remain unverified.
-S5 own-word analysis and code-understanding review remain outstanding.
+This fresh-clone audit predates the later S5 documentation changes.
+See the subsequent S5 verification log entry for the targeted tests and
+remaining limitations.

@@ -30,7 +30,7 @@ The application is implemented in `app/main.py` using FastAPI.
 | Cancellation model | Saved Logistic Regression pipeline |
 | Cancellation threshold | 0.10, loaded from saved JSON |
 | Support assistant | Existing Part D guarded retrieval system |
-| RAG threshold | 0.30, loaded from saved JSON |
+| RAG threshold | 0.25 as of the 17 December 2026 D4 evaluation, loaded from saved JSON |
 | Model versioning | First 12 characters of artifact SHA-256 hash |
 | API verification | FastAPI TestClient and Python assertions |
 
@@ -287,8 +287,7 @@ expected to return the configured refusal response.
 Missing-index behavior was tested locally during E1,
 not inside a container.
 
-Fresh-environment installation and Linux container
-compatibility remain unverified.
+Fresh Windows environment installation was subsequently verified on 17 December 2026. Linux container compatibility remains unverified.
 
 ### Verification evidence
 
@@ -1419,8 +1418,7 @@ The distinct dates are:
 The local experiment/eta-tuning branch is
 confirmed to be merged into main.
 
-Final remote branch and public repository
-verification remain pending until publication.
+Remote branch and public repository verification were subsequently completed on 17 December 2026 at commit 2dc2b9f.
 
 ### E7.2 Modular repository structure
 
@@ -1496,20 +1494,26 @@ and passed static verification.
 
 E7 is locally verified.
 
-Part E publication, remote branch verification
-and complete fresh-clone reproduction remain
-pending.
-
-The combined ETA rebuild procedure has not
-yet been executed end to end.
+Part E publication, remote branch verification and fresh-clone reproduction were subsequently verified on 17 December 2026, including the end-to-end ETA rebuild. See docs/verification_log.md for evidence and limitations.
 
 Docker image execution remains unverified;
 the documented local-serving alternative
 is retained.
 
-Independent out-of-scope question authorship,
-personal grading and student own-word analysis
-remain outstanding academic requirements.
+The student supplied eight out-of-scope questions and personally graded eight answers in the final D4/D6 review. The student observation for this report is included below. Complete code-understanding verification remains outstanding.
 
 No evaluator marks or production performance
 are claimed.
+
+<!-- BEGIN STUDENT PERSONAL ANALYSIS -->
+## Student Personal Analysis
+
+**Original student observation (Roman Hindi):**
+
+Zomato ko customer ki personal information protect karna aur AI models ki performance regularly check karna zaroori hai, taaki data ka misuse na ho, models accurate aur fair results dein aur customers ka company par trust bana rahe.
+
+**English translation (AI-assisted language editing):**
+
+Zomato should protect customers' personal information and regularly monitor AI model performance to prevent data misuse, help maintain accurate and fair predictions, and preserve customer trust.
+
+<!-- END STUDENT PERSONAL ANALYSIS -->

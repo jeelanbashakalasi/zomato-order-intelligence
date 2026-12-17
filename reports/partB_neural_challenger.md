@@ -228,3 +228,16 @@ PR-AUC is reported as average precision. Class-weighted neural scores are not as
 
 Business costs are estimated using the assignment's specified costs, not measured production savings. The test results were not used to retrain models or change their thresholds.
 Only load trusted serialized model artifacts after verifying provenance and checksum.
+
+<!-- BEGIN STUDENT PERSONAL ANALYSIS -->
+## Student Personal Analysis
+
+**Original student observation (Roman Hindi):**
+
+Main Zomato ke liye Logistic Regression model select karunga kyunki iska PR-AUC score zyada hai, estimated cost kam hai aur Neural Network ke comparison mein iske results ko samajhna aur explain karna bhi aasaan hai.
+
+**English translation (AI-assisted language editing):**
+
+I would select Logistic Regression for Zomato because it achieves a higher PR-AUC score, has a lower estimated operational cost, and is easier to understand and explain than the Neural Network.
+
+<!-- END STUDENT PERSONAL ANALYSIS -->

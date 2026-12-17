@@ -391,3 +391,16 @@ This is an estimation procedure, not a separate hypothesis test; H0, H1, test st
 Statistical inference assumes independent observations; repeated customers or restaurants may introduce dependence.
 
 All A8 statistical assertions passed. No test-set data is used for A8 statistics.
+
+<!-- BEGIN STUDENT PERSONAL ANALYSIS -->
+## Student Personal Analysis
+
+**Original student observation (Roman Hindi):**
+
+Rain ke time customer ko pehle hi delivery delay ke baare mein inform karna chahiye aur updated delivery time batana chahiye, taaki customer ko unnecessary wait aur frustration na ho.
+
+**English translation (AI-assisted language editing):**
+
+During rainy weather, customers should be informed about possible delivery delays in advance and provided with an updated estimated delivery time to reduce unnecessary waiting and frustration.
+
+<!-- END STUDENT PERSONAL ANALYSIS -->
