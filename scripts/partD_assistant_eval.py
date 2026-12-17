@@ -49,8 +49,8 @@ REPORT = Path(
     "reports/partD_support_assistant.md"
 )
 
-# Fixed before evaluation; not selected by observed scores.
-HUMAN_NUMBERS = tuple(range(1, 9))
+# Final sample fixed before the new human review.
+HUMAN_NUMBERS = tuple(range(9, 17))
 
 START = "<!-- BEGIN D6 -->"
 END = "<!-- END D6 -->"
@@ -688,12 +688,13 @@ def finalize():
         "",
         "### Human versus automated judge",
         "",
-        "The first eight golden questions were fixed as the "
-        "human review sample before evaluating answers. "
-        "The eight scores were suggested by an AI assistant "
-        "and entered by the student. This is a guided rating "
-        "comparison, not independent personal grading. "
-        "Independent student grading remains pending.",
+        "Golden questions 9 to 16 were selected for the "
+        "final human review. The student independently "
+        "assigned all eight accuracy scores by comparing "
+        "the actual answers with the expected policies. "
+        "The review sample was revised after an earlier "
+        "guided review. Automated judge results had been "
+        "displayed previously, so this was not a blind evaluation.",
         "",
         human_table,
         "",

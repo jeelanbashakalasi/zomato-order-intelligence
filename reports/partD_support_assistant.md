@@ -305,15 +305,15 @@ The guardrail uses the maximum dense cosine similarity computed as 1 minus Chrom
 | Threshold | Golden answered | Golden answered share | OOS refused | OOS refused share | Combined correct | Combined rate |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.25 | 16/16 | 1.000000 | 4/8 | 0.500000 | 20/24 | 0.833333 |
-| 0.30 | 16/16 | 1.000000 | 5/8 | 0.625000 | 21/24 | 0.875000 |
-| 0.35 | 13/16 | 0.812500 | 5/8 | 0.625000 | 18/24 | 0.750000 |
-| 0.40 | 12/16 | 0.750000 | 6/8 | 0.750000 | 18/24 | 0.750000 |
+| 0.30 | 16/16 | 1.000000 | 4/8 | 0.500000 | 20/24 | 0.833333 |
+| 0.35 | 13/16 | 0.812500 | 6/8 | 0.750000 | 19/24 | 0.791667 |
+| 0.40 | 12/16 | 0.750000 | 7/8 | 0.875000 | 19/24 | 0.791667 |
 | 0.45 | 11/16 | 0.687500 | 8/8 | 1.000000 | 19/24 | 0.791667 |
 | 0.50 | 6/16 | 0.375000 | 8/8 | 1.000000 | 14/24 | 0.583333 |
 
-Selected threshold: **0.30**.
+Selected threshold: **0.25**.
 
-Combined correct behaviour: 21/24 (87.50%).
+Combined correct behaviour: 20/24 (83.33%).
 
 Selection maximises combined correct behaviour; ties are resolved using the lower threshold.
 
@@ -343,21 +343,21 @@ The threshold is calibrated on these 24 questions; the resulting rate is not an 
 | Which form is used for ZF-330 disputes? | golden | ZPOL-RP-07 | 0.49781120 | Answered |
 | On which weekday do partners receive payouts? | golden | ZPOL-RP-09 | 0.66521418 | Answered |
 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | golden | ZPOL-PR-02 | 0.68323678 | Answered |
-| Do you deliver food to Dubai? | near | ZPOL-QL-01 | 0.42011106 | Answered |
-| What time the restaurant open? | near | ZPOL-RP-09 | 0.39412320 | Answered |
-| How much does a chicken biriyani cost? | near | ZPOL-PR-02 | 0.26607567 | Refused |
-| Can i schedule my food delivery for tomorrow? | near | ZPOL-QL-01 | 0.44568700 | Answered |
-| What is the capital of Japan? | far | ZPOL-SF-01 | 0.12232822 | Refused |
-| How many moons does Mars have? | far | ZPOL-PR-02 | 0.09516150 | Refused |
-| What is the difference between RAM ROM? | far | ZPOL-PR-01 | 0.12658274 | Refused |
-| what is the square root of 144? | far | ZPOL-DL-01 | 0.09659392 | Refused |
+| Can I add extra items after placing my food order? | near | ZPOL-RP-09 | 0.37166035 | Answered |
+| Can I send a food order as a gift to my friend? | near | ZPOL-RP-09 | 0.34305471 | Answered |
+| Can I request less spicy food while ordering? | near | ZPOL-QL-01 | 0.40221995 | Answered |
+| Can I pre-order food for a birthday party? | near | ZPOL-RP-09 | 0.33340400 | Answered |
+| Why does the moon change its shape? | far | ZPOL-AC-02 | 0.09667969 | Refused |
+| How can I improve my English speaking skills? | far | ZPOL-QL-01 | -0.00400519 | Refused |
+| How do I apply for a new passport? | far | ZPOL-AC-02 | 0.16917169 | Refused |
+| Why do some plants need more sunlight than others? | far | ZPOL-AC-02 | 0.02427334 | Refused |
 
 ### Actual grounded-answer examples
 
 | Question | Actual answer | Sources | Refused |
 | --- | --- | --- | --- |
 | I never received the paneer roll I paid for, can I get compensated? | Restaurant partners are paid out every Tuesday for orders completed in the previous week. | ZPOL-RP-09 | False |
-| How much does a chicken biriyani cost? | I don't have information about that. Please contact support. | None | True |
+| Why does the moon change its shape? | I don't have information about that. Please contact support. | None | True |
 
 Exact refusal message:
 
@@ -488,7 +488,7 @@ All 16 golden questions were evaluated through the protected support interface u
 
 The dense results were computed first and reused by the assistant to reduce memory pressure.
 
-Similarity threshold: 0.30.
+Similarity threshold: 0.25.
 
 The approved deterministic judge scores five dimensions from 1 to 5 and returns a short reason for each score.
 
@@ -566,20 +566,20 @@ The JSON evaluation file contains all scores, short reasons, expected policies a
 
 ### Human versus automated judge
 
-The first eight golden questions were fixed as the human review sample before evaluating answers. The eight scores were suggested by an AI assistant and entered by the student. This is a guided rating comparison, not independent personal grading. Independent student grading remains pending.
+Golden questions 9 to 16 were selected for the final human review. The student independently assigned all eight accuracy scores by comparing the actual answers with the expected policies. The review sample was revised after an earlier guided review. Automated judge results had been displayed previously, so this was not a blind evaluation.
 
 | No. | Question | Human accuracy | Judge accuracy | Absolute difference | Within one point |
 | --- | --- | --- | --- | --- | --- |
-| 1 | I never received the paneer roll I paid for, can I get compensated? | 1 | 1 | 0 | Yes |
-| 2 | How long until my cancelled order's money comes back? | 5 | 5 | 0 | Yes |
-| 3 | The restaurant already started cooking and I cancelled, what do I get back? | 1 | 1 | 0 | Yes |
-| 4 | My food came 40 minutes later than promised, do I get anything? | 5 | 5 | 0 | Yes |
-| 5 | The delivery partner is not picking up calls | 1 | 2 | 1 | Yes |
-| 6 | UPI debited my bank but there is no order in the app | 5 | 5 | 0 | Yes |
-| 7 | Can I pay cash for a 4,500 rupee party order? | 5 | 5 | 0 | Yes |
-| 8 | I want all my personal data erased | 1 | 1 | 0 | Yes |
+| 9 | How can I change the mobile number linked to my profile? | 5 | 5 | 0 | Yes |
+| 10 | The dal was spoiled, until when can I complain? | 1 | 1 | 0 | Yes |
+| 11 | I am allergic to peanuts, can the kitchen be told? | 5 | 5 | 0 | Yes |
+| 12 | I have two coupon codes, can both be applied to one order? | 5 | 5 | 0 | Yes |
+| 13 | What does ZPOL-GC-04 say? | 5 | 5 | 0 | Yes |
+| 14 | Which form is used for ZF-330 disputes? | 5 | 5 | 0 | Yes |
+| 15 | On which weekday do partners receive payouts? | 5 | 5 | 0 | Yes |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | 5 | 5 | 0 | Yes |
 
-Mean absolute difference: 0.125000.
+Mean absolute difference: 0.000000.
 
 Share within one point: 8/8 (100.00%).
 

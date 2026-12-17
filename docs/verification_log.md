@@ -2771,3 +2771,68 @@ independent OOS authorship, personal grading and
 student own-word analysis remain pending.
 
 No evaluator marks are claimed.
+
+
+## Phase 10 - Final audit corrections (16-17 December 2026)
+
+### D4 and D6 updated evaluation
+
+| Verification | Actual result |
+|---|---|
+| Student-authored OOS questions | 8 |
+| Near-domain / far-domain | 4 / 4 |
+| Selected similarity threshold | 0.25 |
+| Golden questions answered | 16/16 |
+| OOS questions refused | 4/8 |
+| Combined correct decisions | 20/24 (83.33%) |
+| Golden answers evaluated | 16 |
+| Personal grading sample | Questions 9-16 |
+| Human ratings | 8 |
+| Mean absolute difference | 0.000000 |
+| Agreement within one point | 8/8 (100%) |
+
+Actual execution output:
+
+```text
+Threshold selection and persistence: PASS
+Exact refusal and no-generation contract: PASS
+D4 evaluation checks: PASS
+D6 evaluation and comparison checks: PASS
+PASS: Final human ratings and evaluation snapshot verified
+PASS: All report content outside D6 is unchanged
+```
+
+The final OOS questions and personal ratings were supplied by the
+student. Earlier review evidence was preserved outside the repository.
+The human review sample was revised after an earlier guided review.
+Previously displayed judge scores mean the final review was not blind.
+
+All four near-domain OOS questions were incorrectly accepted.
+Five golden answers received incorrect policies. Agreement with
+the deterministic judge does not establish perfect answer quality.
+
+### Dependent regression verification
+
+Actual execution output:
+
+```text
+No broken requirements found.
+20-prompt injection evaluation: PASS
+Harmful-content checks: 7/7 PASS
+Output masking and link filtering: 8/8 PASS
+D5 evaluation and integration checks: PASS
+All E1 API checks passed.
+PASS: ETA RMSE reduction: 62.1551%; minimum: 30.00%
+PASS: Cancellation PR-AUC: 0.337409; minimum: 0.131271
+RELEASE APPROVED: All three gates passed.
+Original datasets and model artifacts unchanged: PASS
+All cancellation threshold boundary checks passed.
+```
+
+Earlier log entries are historical evidence. The updated D4 and D6
+results above supersede their previous evaluation results.
+
+S5 own-word analysis and full code-understanding verification remain
+outstanding. Docker execution remains unverified; the permitted local
+Uvicorn alternative is retained. Final fresh-clone reproduction,
+publication verification and submission remain pending.

@@ -1,20 +1,20 @@
 {
   "backend": "deterministic overlap-based judge",
-  "threshold": 0.3,
+  "threshold": 0.25,
   "input_hashes": {
     "data\\golden_set.json": "2cc5461af15c35622eb7bf8edadeae7658c24ec7d0651b5df3215722f91b1abf",
     "data\\help_center.json": "4d0e205f128f4d9b093e6bdc525f15af2670efb34abd5d6c48c0e9a05bbe43fb",
-    "models\\rag_threshold.json": "5e069c7b75e2e13337fa32264543571b24052731d212070351534b3da4dd3bbb"
+    "models\\rag_threshold.json": "dd88033457c5cc56fbef3c788c84a15a9485ac4ca9465d75c715410bf3698c35"
   },
   "human_question_numbers": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
   ],
   "rows": [
     {

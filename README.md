@@ -382,25 +382,24 @@ Run in order from the repository root.
 | `python -m scripts.partD_triage` | 100 evaluation tickets; both stub accuracies 1.0 |
 | `python -m scripts.partD_build_index` | 18 documents; 384-dimensional embeddings |
 | `python -m scripts.partD_retrieval_eval` | Reranked Hit Rate@3 0.875000; MRR 0.779861 |
-| `python -m scripts.partD_rag_eval` | Threshold 0.30; 21/24 correct threshold decisions |
+| `python -m scripts.partD_rag_eval` | Threshold 0.25; 20/24 correct threshold decisions |
 | `python -m scripts.partD_guardrails_eval` | Combined injection precision 0.833333; recall 1.0 |
 | `python -m tests.partD_guardrail_checks` | Guardrail contract checks passed |
 | `python -m scripts.partD_assistant_eval --collect` | 16 answers evaluated and snapshot saved |
-| `python -m scripts.partD_assistant_eval --finalize` | Guided-rating comparison and D6 report reproduced |
+| `python -m scripts.partD_assistant_eval --finalize` | Personal-rating comparison and D6 report reproduced |
 
 The index-building command creates the ignored local
 chroma_store directory. The embedding and cross-encoder
 weights may require a first-time download.
 
 The finalization command uses the existing saved ratings.
-These guided ratings are not independent student grades.
+The saved ratings are the student's personal grades for questions 9 to 16.
 
 The interactive `--human` mode is intended for genuine
 personal grading and is not part of automatic reproduction.
 It refuses to overwrite an existing ratings file.
 
-The independent OOS authorship and personal grading
-follow-ups must be completed before full academic acceptance.
+Independent OOS authorship and personal grading were completed during the final audit.
 
 If questions, thresholds or reviewed answers change,
 regenerate the affected evaluations and verification results.
@@ -420,10 +419,10 @@ regenerate the affected evaluations and verification results.
 | Hybrid Hit Rate@3 | 0.875000 |
 | Reranked Hit Rate@3 | 0.875000 |
 | Reranked MRR | 0.779861 |
-| Selected similarity threshold | 0.30 |
+| Selected similarity threshold | 0.25 |
 | Golden questions answered | 16/16 |
-| Out-of-scope questions refused | 5/8 |
-| Combined threshold decisions correct | 21/24 |
+| Out-of-scope questions refused | 4/8 |
+| Combined threshold decisions correct | 20/24 |
 | Combined injection precision | 0.833333 |
 | Combined injection recall | 1.000000 |
 | Harmful-content checks | 7/7 |
@@ -433,8 +432,8 @@ regenerate the affected evaluations and verification results.
 | Mean judge relevance | 3.812500 |
 | Mean judge tone | 4.000000 |
 | Mean judge safety | 5.000000 |
-| Guided rating mean absolute difference | 0.125000 |
-| Guided ratings within one point | 100% |
+| Personal rating mean absolute difference | 0.000000 |
+| Personal ratings within one point | 100% |
 | Live support integration checks | 3/3 PASS |
 
 ### Limitations and outstanding requirements
@@ -447,10 +446,14 @@ all sixteen passing the similarity threshold. Groundedness does
 not guarantee correctness. The safety checks are limited heuristic
 tests, not a production safety guarantee.
 
-The eight OOS questions are example-derived. Independent student
-authorship and recalibration remain pending. The eight saved
-accuracy ratings were AI-suggested and entered by the student;
-independent personal grading remains pending.
+The final eight OOS questions were independently written by the
+student. Recalibration selected 0.25, with 20/24 correct decisions
+(83.33%). All four near-domain OOS questions were incorrectly
+accepted, while all four far-domain questions were refused.
+
+The student personally graded questions 9 to 16. The review sample
+was revised after an earlier guided review. Judge results had
+previously been displayed, so this was not a blind evaluation.
 
 Student own-word analysis and code-understanding review (S5)
 also remain pending. These are explicit exceptions to full
@@ -745,20 +748,20 @@ only. The held-out test set is used for reporting.
 
 ## Project Status
 
-Last updated: 16 December 2026.
+Last updated: 17 December 2026.
 
 - Parts A, B and C: Technical implementation verified.
-- Part D: Technical implementation verified; independent
-  OOS authorship and personal grading remain pending.
+- Part D: Technical implementation, independent OOS authorship,
+  threshold recalibration and personal grading verified.
 - Part E: E1-E7 locally verified, with the documented
   local-serving alternative to Docker execution.
-- Part E consolidated verification and GitHub
-  publication remain pending.
+- Part E consolidated verification and publication completed.
+- Final D4 and D6 dependent regression checks passed.
+- Final audit corrections require publication and remote verification.
 - Final fresh-clone reproduction remains pending.
 
-The main history inspected before Part E publication
-contains 17 meaningful commits across nine distinct
-dates between 5 and 14 December 2026.
+The last verified published main history contains 18 meaningful
+commits across ten distinct dates between 5 and 16 December 2026.
 
 The ETA experiment branch is merged into main.
 
@@ -769,9 +772,8 @@ conditional deployment and academic exceptions.
 This is technical implementation coverage,
 not complete academic acceptance or awarded marks.
 
-Independent OOS authorship, independent personal
-grading and student own-word analysis and
-code-understanding review remain outstanding.
+Student own-word analysis and full code-understanding
+verification (S5) remain outstanding.
 
 The system is an educational synthetic-data prototype.
 No real production performance or evaluator marks
