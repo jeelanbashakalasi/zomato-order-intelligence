@@ -2836,3 +2836,33 @@ S5 own-word analysis and full code-understanding verification remain
 outstanding. Docker execution remains unverified; the permitted local
 Uvicorn alternative is retained. Final fresh-clone reproduction,
 publication verification and submission remain pending.
+
+
+## Final fresh-clone verification - 17 December 2026
+
+Audit source commit: bbc3dd154f67287c29c3c5662ce3e6dd0519e344.
+
+| Verification | Actual result |
+|---|---|
+| Fresh dependency installation | PASS |
+| pip check | PASS |
+| Part A-D verification commands | 18/18 PASS |
+| Part E verification commands | 10/10 PASS |
+| Monitoring requests | 200/200 successful |
+| Invalid data release prevention | PASS |
+| ETA and cancellation full rebuild | PASS |
+| ETA experiment records | 65 development + 1 FINAL |
+| ETA artifact byte comparison | Identical |
+| Cancellation artifact byte comparison | Identical |
+| Neural checkpoint SHA-256 comparison | Identical |
+| Rebuilt model API checks | PASS |
+| Rebuilt model release gates | PASS |
+
+ETA test RMSE: 5.581987 minutes.
+Cancellation test PR-AUC: 0.337409.
+Fresh-clone monitoring P95: 23.208275 ms.
+
+Rebuilds used a separate Windows CPU workspace.
+The original submitted artifacts were preserved.
+Docker execution and other platforms remain unverified.
+S5 own-word analysis and code-understanding review remain outstanding.

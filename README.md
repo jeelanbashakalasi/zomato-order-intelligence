@@ -221,8 +221,9 @@ environment with `source .venv/bin/activate` and use
 The commands below use Python module invocation from the
 repository root, so repository imports resolve correctly.
 
-Fresh dependency installation and cross-platform
-reproduction remain subject to final verification.
+Fresh dependency installation and reproduction passed
+on Windows with Python 3.12 and CPU. Other platforms
+have not been verified.
 
 ### Ordered reproduction: submitted artifacts
 
@@ -757,11 +758,10 @@ Last updated: 17 December 2026.
   local-serving alternative to Docker execution.
 - Part E consolidated verification and publication completed.
 - Final D4 and D6 dependent regression checks passed.
-- Final audit corrections require publication and remote verification.
-- Final fresh-clone reproduction remains pending.
+- Final audit corrections published in commit bbc3dd1.
+- Final fresh-clone reproduction passed on 17 December 2026.
 
-The last verified published main history contains 18 meaningful
-commits across ten distinct dates between 5 and 16 December 2026.
+The fresh-clone audit used commit bbc3dd1, with 19 commits.
 
 The ETA experiment branch is merged into main.
 
@@ -778,3 +778,33 @@ verification (S5) remain outstanding.
 The system is an educational synthetic-data prototype.
 No real production performance or evaluator marks
 are claimed.
+
+
+## Final fresh-clone verification - 17 December 2026
+
+Audit source commit: bbc3dd154f67287c29c3c5662ce3e6dd0519e344.
+
+| Verification | Actual result |
+|---|---|
+| Fresh dependency installation | PASS |
+| pip check | PASS |
+| Part A-D verification commands | 18/18 PASS |
+| Part E verification commands | 10/10 PASS |
+| Monitoring requests | 200/200 successful |
+| Invalid data release prevention | PASS |
+| ETA and cancellation full rebuild | PASS |
+| ETA experiment records | 65 development + 1 FINAL |
+| ETA artifact byte comparison | Identical |
+| Cancellation artifact byte comparison | Identical |
+| Neural checkpoint SHA-256 comparison | Identical |
+| Rebuilt model API checks | PASS |
+| Rebuilt model release gates | PASS |
+
+ETA test RMSE: 5.581987 minutes.
+Cancellation test PR-AUC: 0.337409.
+Fresh-clone monitoring P95: 23.208275 ms.
+
+Rebuilds used a separate Windows CPU workspace.
+The original submitted artifacts were preserved.
+Docker execution and other platforms remain unverified.
+S5 own-word analysis and code-understanding review remain outstanding.
